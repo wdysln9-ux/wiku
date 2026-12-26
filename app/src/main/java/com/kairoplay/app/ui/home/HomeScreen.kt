@@ -732,8 +732,8 @@ private fun GenreRow(
                 ShimmerBox(
                     modifier = Modifier
                         .width(GenreCardWidth)
-                        .aspectRatio(0.56f),
-                    shape = RoundedCornerShape(16.dp),
+                        .aspectRatio(0.73f),
+                    shape = RoundedCornerShape(9.dp),
                 )
             }
         }
@@ -816,9 +816,9 @@ private fun PosterRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 8.dp)
+            .padding(bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         row.forEach { anime ->
             AnimeCard(
