@@ -40,6 +40,16 @@ class SettingsStore(context: Context) {
     /** Tinggi video maksimum pilihan pengguna dalam piksel (0 = otomatis). */
     val maxVideoHeight: Flow<Int> = prefs.map { it[KEY_MAX_HEIGHT] ?: 0 }.distinctUntilChanged()
 
+    /** Tampilkan strip Global Chat di Beranda (default aktif). */
+    val showGlobalChat: Flow<Boolean> = prefs.map { it[KEY_SHOW_GLOBAL_CHAT] ?: true }.distinctUntilChanged()
+
+    /** Tampilkan indikator titik carousel (default aktif). */
+    val showCarouselIndicators: Flow<Boolean> = prefs.map { it[KEY_SHOW_CAROUSEL_INDICATORS] ?: true }.distinctUntilChanged()
+
+    suspend fun setShowGlobalChat(value: Boolean) { store.edit { it[KEY_SHOW_GLOBAL_CHAT] = value } }
+
+    suspend fun setShowCarouselIndicators(value: Boolean) { store.edit { it[KEY_SHOW_CAROUSEL_INDICATORS] = value } }
+
     /** Animasi gerak (efek tekan, transisi layar). Default aktif. */
     val animationsEnabled: Flow<Boolean> = prefs.map { it[KEY_ANIM] ?: true }.distinctUntilChanged()
 
@@ -74,5 +84,7 @@ class SettingsStore(context: Context) {
         val KEY_AUTO_NEXT = booleanPreferencesKey("auto_play_next")
         val KEY_ANIM = booleanPreferencesKey("animations_enabled")
         val KEY_MAX_HEIGHT = intPreferencesKey("max_video_height")
+        val KEY_SHOW_GLOBAL_CHAT = booleanPreferencesKey("show_global_chat")
+        val KEY_SHOW_CAROUSEL_INDICATORS = booleanPreferencesKey("show_carousel_indicators")
     }
 }
