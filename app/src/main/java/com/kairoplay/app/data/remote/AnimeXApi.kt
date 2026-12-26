@@ -700,6 +700,7 @@ class AnimeXApi(context: Context) {
         includeGuest: Boolean = true,
         multipartForm: Boolean = false,
         allowNonJsonSuccess: Boolean = false,
+        allowAuthRetry: Boolean = true,
     ): JsonObject = withContext(Dispatchers.IO) {
         val activeAccount = currentAccount()
         val refreshAt = activeAccount?.refreshAtMs?.takeIf { it > 0L }
@@ -741,7 +742,35 @@ class AnimeXApi(context: Context) {
             .build()
         http.newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw IOException("Alpha API HTTP ${response.code}: ${text.take(180)}")
+            if (!response.isSuccessful) {
+                val error = IOException("Alpha API HTTP ${response.code}: ${text.take(180)}")
+                // Token bisa ditolak server sebelum waktu refresh lokal. Perbarui sesi sekali,
+                // lalu ulangi permintaan yang sama agar pengguna tidak perlu login ulang.
+                if (
+                    response.code == 401 &&
+                    allowAuthRetry &&
+                    !effectiveBearer.isNullOrBlank() &&
+                    path != "auth/refresh"
+                ) {
+                    val refreshed = runCatching { refreshAccount() }.getOrNull()
+                    if (refreshed != null && refreshed.accessToken != effectiveBearer) {
+                        return@withContext execute(
+                            method = method,
+                            path = path,
+                            params = params,
+                            body = body,
+                            guest = guest,
+                            form = form,
+                            bearer = refreshed.accessToken,
+                            includeGuest = includeGuest,
+                            multipartForm = multipartForm,
+                            allowNonJsonSuccess = allowNonJsonSuccess,
+                            allowAuthRetry = false,
+                        )
+                    }
+                }
+                throw error
+            }
             val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrElse {
                 if (allowNonJsonSuccess) JsonObject(emptyMap()) else throw IOException("Respons Alpha API tidak valid.")
             }
