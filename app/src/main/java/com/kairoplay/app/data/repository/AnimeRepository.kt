@@ -25,10 +25,10 @@ class AnimeRepository(
         call { animeX.recentUpdates((page - 1).coerceAtLeast(0)) }
 
     suspend fun trending(page: Int, perPage: Int = PAGE): Result<PagedResult<Anime>> =
-        call { animeX.explore(page, sort = "trending") }
+        call { animeX.home("hot", (page - 1).coerceAtLeast(0)) }
 
     suspend fun hot(page: Int, perPage: Int = PAGE): Result<PagedResult<Anime>> =
-        call { animeX.home("hot", (page - 1).coerceAtLeast(0)) }
+        call { animeX.home("popular", (page - 1).coerceAtLeast(0)) }
 
     suspend fun completed(page: Int, perPage: Int = PAGE): Result<PagedResult<Anime>> =
         call { animeX.explore(page, sort = "views", status = "completed", type = "tv") }
