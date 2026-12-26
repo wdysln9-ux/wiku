@@ -75,7 +75,7 @@ fun GlassBottomBar(
                 modifier = Modifier
                     .weight(1f)
                     .height(58.dp)
-                    .kairoClickable(role = Role.Tab) { onSelect(tab) }
+                    .kairoClickable(role = Role.Tab, onClick = { onSelect(tab) })
                     .padding(horizontal = 3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
