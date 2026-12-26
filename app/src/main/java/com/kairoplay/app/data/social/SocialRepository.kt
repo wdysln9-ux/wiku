@@ -34,13 +34,20 @@ class SocialRepository(
         } ?: (this["data"] as? JsonArray)
     }
 
+    private fun avatar(row: JsonObject): String? {
+        val active = row["pokemon_active"] as? JsonObject
+        val pokemon = active?.text("no", "pokemon", "id")
+            ?: row.text("user_pokemon", "pokemon")
+        return api.imageUrl(pokemon ?: row.text("avatar", "image", "avatar_url", "image_url"))
+    }
+
     private fun discussion(row: JsonObject, animeId: Int, title: String = "", parentId: Long? = null): Comment {
         val userId = row.text("user_id", "id_user", "id") ?: ""
         val username = row.text("username", "user_name") ?: "Pengguna AnimeX"
         val profile = Profile(
             id = userId,
             username = username,
-            avatarUrl = api.imageUrl(row.text("pokemon", "user_pokemon", "image", "avatar", "avatar_url", "image_url")),
+            avatarUrl = avatar(row),
         )
         val id = row.text("id", "id_movie_discussion", "id_comment_replay")?.toLongOrNull() ?: 0L
         return Comment(
