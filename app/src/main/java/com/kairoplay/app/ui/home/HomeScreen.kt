@@ -138,7 +138,7 @@ fun HomeContent(
 
     var recentVisible by rememberSaveable { mutableIntStateOf(RECENT_STEP) }
     val visibleGenreChips = remember { Genres.all.shuffled().take(3) }
-    val visibleGenreSections = remember { Genres.homeSections.shuffled().take(3) }
+    val visibleGenreSections = remember { Genres.all.shuffled().take(3) }
 
     // Strip chat Global: ambil pesan terbaru tiap 30 detik selama Beranda terlihat.
     PollWhileStarted(intervalMs = 30_000L, key = socialState.configured) { social.refreshLatest() }
