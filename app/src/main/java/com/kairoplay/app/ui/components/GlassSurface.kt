@@ -66,6 +66,7 @@ fun GlassSurface(
     accent: Color = KairoColors.IceCyan,
     borderAlpha: Float = 0.45f,
     shadowElevation: Dp = 0.dp,
+    specular: Boolean = true,
     onClick: (() -> Unit)? = null,
     contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable BoxScope.() -> Unit,
@@ -116,6 +117,7 @@ fun GlassSurface(
             )
             .background(fill)
             .drawBehind {
+                if (specular) {
                 // Highlight specular: blob cahaya lembut di pojok kiri-atas, seolah kaca menangkap cahaya.
                 drawRect(
                     brush = Brush.radialGradient(
@@ -140,8 +142,9 @@ fun GlassSurface(
                         endY = size.height,
                     ),
                 )
+                }
             }
-            .border(width = 1.dp, brush = edge, shape = shape)
+            .border(width = if (specular) 1.dp else 0.dp, brush = edge, shape = shape)
             .then(if (onClick != null) Modifier.kairoClickable(onClick = onClick) else Modifier),
         contentAlignment = contentAlignment,
         content = content,
