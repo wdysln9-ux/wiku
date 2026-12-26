@@ -44,7 +44,7 @@ enum class MainTab(val label: String, val icon: ImageVector) {
 }
 
 /** Area navigasi datar yang menempel di bawah konten, di atas tombol navigasi sistem. */
-val BottomBarHeight = 64.dp
+val BottomBarHeight = 68.dp
 
 @Composable
 fun GlassBottomBar(
@@ -74,7 +74,7 @@ fun GlassBottomBar(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(56.dp)
+                    .height(60.dp)
                     .kairoClickable(role = Role.Tab, onClick = { onSelect(tab) })
                     .padding(horizontal = 3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
