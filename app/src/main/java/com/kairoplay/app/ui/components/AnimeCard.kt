@@ -46,6 +46,7 @@ fun AnimeCard(
     hasHistory: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    gradientStart: Float = 0.80f,
 ) {
     Column(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -64,7 +65,7 @@ fun AnimeCard(
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0.80f to Color.Transparent,
+                        gradientStart.coerceIn(0f, 0.99f) to Color.Transparent,
                         0.88f to KairoColors.BgBottom.copy(alpha = 0.35f),
                         0.95f to KairoColors.BgBottom.copy(alpha = 0.75f),
                         1f to KairoColors.BgBottom,
