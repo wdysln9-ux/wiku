@@ -15,7 +15,7 @@ internal object AniListQueries {
         fragment M on Media {
           idMal
           title { romaji english }
-          coverImage { large }
+          coverImage { large color }
           format
           episodes
           status
