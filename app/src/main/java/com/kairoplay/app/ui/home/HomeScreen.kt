@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -121,6 +122,8 @@ fun HomeContent(
     social: SocialInfoViewModel,
     onOpenChat: () -> Unit,
 ) {
+    var carouselImageColor by remember { mutableStateOf(Color.Transparent) }
+    val animatedCarouselColor by androidx.compose.animation.animateColorAsState(targetValue = carouselImageColor, animationSpec = androidx.compose.animation.core.tween(900), label = "carouselImageColor")
     val socialState by social.state.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
@@ -150,11 +153,20 @@ fun HomeContent(
     // Mulai/berhenti mencari -> kembali ke atas supaya hasil (atau Beranda) terlihat dari awal.
     LaunchedEffect(searching) { listState.scrollToItem(0) }
 
-    LazyColumn(
-        state = listState,
-        contentPadding = contentPadding,
-        modifier = Modifier.fillMaxSize(),
-    ) {
+    Box(modifier = Modifier.fillMaxSize().background(KairoColors.BgBottom)) {
+        Box(modifier = Modifier.fillMaxWidth().height(1050.dp).background(Brush.verticalGradient(
+            0.00f to KairoColors.BgBottom,
+            0.12f to KairoColors.BgBottom,
+            0.22f to animatedCarouselColor.copy(alpha = 0.34f),
+            0.48f to animatedCarouselColor.copy(alpha = 0.23f),
+            0.72f to KairoColors.BgBottom,
+            1.00f to KairoColors.BgBottom,
+        )))
+        LazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            modifier = Modifier.fillMaxSize(),
+        ) {
         if (!searching) {
             item(key = "profile") {
                 ProfileCard(
@@ -259,6 +271,7 @@ fun HomeContent(
                 onOpenAnime = onOpenAnime,
                 onRetry = viewModel::loadBanner,
                 showIndicators = showCarouselIndicators,
+                onImageColorChange = { hex -> carouselImageColor = hex?.let { runCatching { Color(AndroidColor.parseColor(it)) }.getOrNull() } ?: Color.Transparent },
             )
         }
 
@@ -437,6 +450,7 @@ fun HomeContent(
             }
         }
     }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -570,6 +584,7 @@ private fun BannerCarousel(
     onOpenAnime: (Int) -> Unit,
     onRetry: () -> Unit,
     showIndicators: Boolean,
+    onImageColorChange: (String?) -> Unit,
 ) {
     val ranked = state.items.mapIndexed { index, anime -> (index + 1) to anime }
     val withBanner = ranked.filter { it.second.bannerUrl != null }
@@ -609,6 +624,7 @@ private fun BannerCarousel(
                     pageSpacing = 16.dp,
                 ) { page ->
                     val (rank, anime) = slides[page]
+                    LaunchedEffect(anime.malId, anime.imageColor) { onImageColorChange(anime.imageColor) }
                     BannerSlide(rank = rank, anime = anime, onClick = { onOpenAnime(anime.malId) })
                 }
                 if (showIndicators) {
