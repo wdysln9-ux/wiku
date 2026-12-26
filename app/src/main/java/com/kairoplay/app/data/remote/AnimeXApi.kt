@@ -141,7 +141,7 @@ class AnimeXApi(context: Context) {
         explore(page + 1, sort = "views", keyword = query, type = type)
 
     suspend fun schedule(day: String): List<Anime> =
-        requestList("3/2/schedule/data", mapOf("day" to day, "page" to "1", "limit" to "50")).items
+        requestList("3/2/schedule/data", mapOf("day" to day, "page" to "1", "limit" to "50"), scheduleDay = day).items
 
     suspend fun detail(id: String): AnimeXDetail? {
         requireSafeId(id)
@@ -607,7 +607,11 @@ class AnimeXApi(context: Context) {
         }
     }
 
-    private suspend fun requestList(path: String, params: Map<String, String>): PagedResult<Anime> {
+    private suspend fun requestList(
+        path: String,
+        params: Map<String, String>,
+        scheduleDay: String? = null,
+    ): PagedResult<Anime> {
         val root = get(path, params)
         val data = root["data"]
         val dataObj = data as? JsonObject
@@ -619,7 +623,7 @@ class AnimeXApi(context: Context) {
                 ?: nestedData?.let { nested -> candidates.firstNotNullOfOrNull { key -> nested[key] as? JsonArray } }
             else -> null
         } ?: candidates.firstNotNullOfOrNull { key -> root[key] as? JsonArray }
-        val items = array?.mapNotNull { (it as? JsonObject)?.toAnime() }.orEmpty()
+        val items = array?.mapNotNull { (it as? JsonObject)?.toAnime(scheduleDay) }.orEmpty()
         val pagination = dataObj?.obj("pagination") ?: nestedData?.obj("pagination") ?: root.obj("pagination")
         val hasNext = pagination?.bool("has_next_page")
             ?: pagination?.bool("hasNextPage")
@@ -747,7 +751,7 @@ class AnimeXApi(context: Context) {
 
     private fun JsonObject.toKairoAnime(): Anime? = toAnime()?.copy(sourceId = str("id"))
 
-    private fun JsonObject.toAnime(): Anime? {
+    private fun JsonObject.toAnime(scheduleDay: String? = null): Anime? {
         val sourceId = str("id", "mal_id") ?: return null
         val id = sourceId.toIntOrNull() ?: (sourceId.hashCode() and Int.MAX_VALUE).takeIf { it != 0 } ?: return null
         val title = str("title", "name", "title_english")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -783,7 +787,7 @@ class AnimeXApi(context: Context) {
             latestEpisode = str("episode_index", "latest_episode", "last_episode")?.toIntOrNull(),
             popularity = str("views", "popularity", "favorites")?.toIntOrNull(),
             airingAt = parseAiringTimestamp(str("key_time_update", "key_time", "airing_at", "airingAt"))
-                ?: parseWeeklyScheduleTime(str("day"), str("time")),
+                ?: parseWeeklyScheduleTime(str("day") ?: scheduleDay, str("time")),
         )
     }
 
