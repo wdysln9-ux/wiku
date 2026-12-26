@@ -411,6 +411,7 @@ fun HomeContent(
             historyIds = historyIds,
             onOpenAnime = onOpenAnime,
             onRetry = viewModel::loadCompleted,
+            gradientStart = posterGradientStart,
         )
 
         // ---------- Bagian per genre (dimuat saat digulir ke sini) ----------
