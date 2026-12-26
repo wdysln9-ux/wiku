@@ -39,6 +39,9 @@ class SettingsViewModel(
     val showCarouselIndicators: StateFlow<Boolean> = settings.showCarouselIndicators
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    val posterGradientStart: StateFlow<Float> = settings.posterGradientStart
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.80f)
+
     val maxVideoHeight: StateFlow<Int> = settings.maxVideoHeight
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
@@ -57,6 +60,10 @@ class SettingsViewModel(
     fun setShowGlobalChat(value: Boolean) { viewModelScope.launch { settings.setShowGlobalChat(value) } }
 
     fun setShowCarouselIndicators(value: Boolean) { viewModelScope.launch { settings.setShowCarouselIndicators(value) } }
+
+    fun setPosterGradientStart(value: Float) {
+        viewModelScope.launch { settings.setPosterGradientStart(value) }
+    }
 
     fun setMaxVideoHeight(value: Int) {
         viewModelScope.launch { settings.setMaxVideoHeight(value) }
