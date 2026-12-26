@@ -68,47 +68,6 @@ class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXA
         }
     }
 
-    /** Impor riwayat akun AnimeX ke Room, tanpa menimpa posisi tontonan lokal yang sudah ada. */
-    suspend fun syncAnimeXHistory() {
-        val api = animeX ?: return
-        if (api.currentAccount() == null) return
-        val remote = runCatching { api.historyRecords() }.getOrDefault(emptyList())
-        remote.forEach { record ->
-            runCatching {
-                val anime = record.anime
-                val now = System.currentTimeMillis()
-                val previous = dao.observeHistoryFor(anime.malId).first()
-                dao.upsertHistory(
-                    AnimeHistoryEntity(
-                        malId = anime.malId,
-                        title = anime.title,
-                        imageUrl = anime.imageUrl,
-                        type = anime.type,
-                        episodes = anime.episodes,
-                        status = anime.status,
-                        score = anime.score,
-                        lastEpisode = maxOf(previous?.lastEpisode ?: 0, record.episode),
-                        positionMs = previous?.positionMs ?: 0L,
-                        durationMs = previous?.durationMs ?: 0L,
-                        updatedAt = maxOf(previous?.updatedAt ?: 0L, now),
-                    ),
-                )
-                if (dao.getEpisodeProgress(anime.malId, record.episode) == null) {
-                    dao.upsertEpisodeProgress(
-                        EpisodeProgressEntity(
-                            malId = anime.malId,
-                            episode = record.episode,
-                            positionMs = 0L,
-                            durationMs = 0L,
-                            completed = false,
-                            updatedAt = now,
-                        ),
-                    )
-                }
-            }
-        }
-    }
-
     // ---------------- Riwayat ----------------
 
     val history: Flow<List<HistoryItem>> = dao.observeHistory().map { list -> list.map { it.toHistoryItem() } }
@@ -132,7 +91,6 @@ class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXA
     }
 
     suspend fun removeEpisodeLog(malId: Int, episode: Int) {
-        runCatching { animeX?.removeHistoryEpisodeForLocal(malId, episode) }
         dao.removeEpisodeProgressItem(malId, episode)
     }
 
@@ -174,7 +132,6 @@ class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXA
                 updatedAt = now,
             ),
         )
-        runCatching { animeX?.recordHistoryForLocal(anime.malId, episode) }
     }
 
     /** Dipanggil saat pengguna pindah episode dari dalam pemutar (baris riwayat judul sudah ada). */
@@ -200,7 +157,6 @@ class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXA
             durationMs = previous?.durationMs ?: 0L,
             updatedAt = now,
         )
-        runCatching { animeX?.recordHistoryForLocal(malId, episode) }
     }
 
     /** Menyimpan posisi putar terakhir. Episode dianggap selesai jika sudah ditonton ≥ 92%. */
@@ -223,13 +179,11 @@ class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXA
     }
 
     suspend fun removeHistory(malId: Int) {
-        runCatching { animeX?.removeHistoryForLocal(malId) }
         dao.removeHistory(malId)
         dao.removeEpisodeProgress(malId)
     }
 
     suspend fun clearHistory() {
-        runCatching { animeX?.removeAllHistory() }
         dao.clearHistory()
         dao.clearEpisodeProgress()
     }
