@@ -3,6 +3,11 @@ package com.kairoplay.app.data.social
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.OffsetDateTime
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 /** Profil pengguna (juga dipakai sebagai data penulis yang ditempel pada komentar dan pesan). */
 @Serializable
@@ -203,8 +208,21 @@ data class AppInfo(
     val premiumContactUrl: String = "",
 )
 
-fun parseIsoMillis(iso: String): Long = try {
-    OffsetDateTime.parse(iso).toInstant().toEpochMilli()
-} catch (e: Exception) {
-    0L
+fun parseIsoMillis(iso: String): Long {
+    val value = iso.trim()
+    if (value.isEmpty()) return 0L
+    value.toLongOrNull()?.let { numeric ->
+        return if (numeric > 10_000_000_000L) numeric else numeric * 1_000L
+    }
+    runCatching { Instant.parse(value).toEpochMilli() }.getOrNull()?.let { return it }
+    runCatching { OffsetDateTime.parse(value).toInstant().toEpochMilli() }.getOrNull()?.let { return it }
+    runCatching {
+        LocalDateTime.parse(value, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }.getOrNull()?.let { return it }
+    runCatching {
+        LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }.getOrNull()?.let { return it }
+    return 0L
 }
