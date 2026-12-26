@@ -203,20 +203,15 @@ fun UserAvatar(
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .background(color)
-            .then(
-                // Premium: bingkai emas (terlihat oleh pengguna lain di komentar, chat, dan clan).
-                if (premium) {
-                    Modifier.border(2.dp, Brush.sweepGradient(PremiumRing), CircleShape)
-                } else {
-                    Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
-                },
-            ),
+            .background(color),
         contentAlignment = Alignment.Center,
     ) {
         if (!avatarUrl.isNullOrBlank()) {
-            PosterImage(url = avatarUrl, contentDescription = name, modifier = Modifier.size(size))
+            PosterImage(
+                url = avatarUrl,
+                contentDescription = name,
+                modifier = Modifier.size(size),
+            )
         } else {
             Text(
                 text = name.trim().take(1).uppercase().ifEmpty { "?" },
