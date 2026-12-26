@@ -68,6 +68,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.kairoplay.app.data.stream.ResolvedStream
@@ -148,7 +151,13 @@ fun PlayerScreen(
         when (val current = uiState) {
             is PlayerUiState.Ready -> {
                 snapshot.error = null
-                exoPlayer.setMediaItem(buildMediaItem(current.stream, viewModel.title), current.startPositionMs)
+                val httpFactory = DefaultHttpDataSource.Factory()
+                    .setUserAgent("KairoPlay/1.0 (Android)")
+                    .setDefaultRequestProperties(current.stream.headers)
+                val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
+                val mediaSource = DefaultMediaSourceFactory(dataSourceFactory)
+                    .createMediaSource(buildMediaItem(current.stream, viewModel.title))
+                exoPlayer.setMediaSource(mediaSource, current.startPositionMs)
                 exoPlayer.prepare()
                 exoPlayer.playWhenReady = true
             }
