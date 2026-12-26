@@ -40,6 +40,7 @@ fun AniMedia.toDomain(latestEpisode: Int? = null, isNew: Boolean = false, airing
         airingAt = airingAt,
         trailerUrl = trailerLink(trailer?.site, trailer?.id),
         bannerUrl = bannerImage?.takeIf { it.isNotBlank() },
+        imageColor = coverImage?.color?.takeIf { it.isNotBlank() },
         popularity = popularity?.takeIf { it > 0 },
         watchLinks = officialWatchLinks(),
         premiereYear = startDate?.year,
