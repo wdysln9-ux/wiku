@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -80,6 +81,7 @@ fun SettingsScreen(
     val maxHeight by viewModel.maxVideoHeight.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
+    val posterGradientStart by viewModel.posterGradientStart.collectAsStateWithLifecycle()
     val blockedUsers by viewModel.blockedUsers.collectAsStateWithLifecycle()
     val account by accountViewModel.state.collectAsStateWithLifecycle()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -148,6 +150,23 @@ fun SettingsScreen(
                         description = "Sembunyikan strip Global Chat di halaman Beranda.",
                         checked = showGlobalChat,
                         onCheckedChange = viewModel::setShowGlobalChat,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        text = "Mulai gradient poster: ${(posterGradientStart * 100).toInt()}%",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = KairoColors.TextPrimary,
+                    )
+                    Slider(
+                        value = posterGradientStart,
+                        onValueChange = viewModel::setPosterGradientStart,
+                        valueRange = 0.50f..0.95f,
+                        steps = 8,
+                    )
+                    Text(
+                        text = "Mengatur dari persentase tinggi poster saat efek mulai menyatu dengan background.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = KairoColors.TextSecondary,
                     )
                     Spacer(Modifier.height(14.dp))
                     ToggleRow(
