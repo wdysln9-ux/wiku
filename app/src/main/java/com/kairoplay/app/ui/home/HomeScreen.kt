@@ -643,13 +643,10 @@ private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
         )
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0.35f to Color.Transparent,
-                        1f to Color(0xE6000000),
-                    ),
-                ),
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .fillMaxHeight(0.38f)
+                .background(Color.Black.copy(alpha = 0.75f)),
         )
         Text(
             text = "#$rank",
