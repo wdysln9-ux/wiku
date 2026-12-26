@@ -113,7 +113,7 @@ fun AnimeCard(
             text = buildAnnotatedString {
                 val firstWordEnd = anime.title.indexOfFirst { it.isWhitespace() }
                     .let { if (it == -1) anime.title.length else it }
-                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) {
+                withStyle(SpanStyle(fontWeight = FontWeight(450))) {
                     append(anime.title.substring(0, firstWordEnd))
                 }
                 append(anime.title.substring(firstWordEnd))
