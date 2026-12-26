@@ -73,7 +73,7 @@ class AuthRepository(
         val profile = Profile(
             id = account.userId,
             username = value("username") ?: account.username.orEmpty(),
-            avatarUrl = api.imageUrl(value("image") ?: value("avatar") ?: value("avatar_url")),
+            avatarUrl = api.imageUrl(value("pokemon") ?: value("user_pokemon") ?: value("image") ?: value("avatar") ?: value("avatar_url") ?: value("image_url")),
             xp = value("xp")?.toLongOrNull() ?: 0L,
             watchMinutes = value("watch_minutes")?.toLongOrNull() ?: 0L,
             checkinStreak = value("checkin_streak")?.toIntOrNull() ?: 0,
