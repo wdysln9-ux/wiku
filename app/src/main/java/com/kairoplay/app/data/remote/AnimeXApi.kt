@@ -823,7 +823,10 @@ class AnimeXApi(context: Context) {
             "SUNDAY", "SUN", "MINGGU" -> java.time.DayOfWeek.SUNDAY
             else -> return null
         }
-        val localTime = runCatching { java.time.LocalTime.parse(time) }.getOrNull() ?: return null
+        val parts = time.split(":")
+        val hour = parts.getOrNull(0)?.toIntOrNull() ?: return null
+        val minute = parts.getOrNull(1)?.toIntOrNull() ?: return null
+        val localTime = runCatching { java.time.LocalTime.of(hour, minute) }.getOrNull() ?: return null
         val today = java.time.LocalDate.now()
         val date = today.with(java.time.temporal.TemporalAdjusters.nextOrSame(dayOfWeek))
         return date.atTime(localTime).atZone(java.time.ZoneId.systemDefault()).toEpochSecond()
