@@ -47,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -596,7 +595,7 @@ private fun BannerCarousel(
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth().clipToBounds(),
+                    modifier = Modifier.fillMaxWidth(),
                     pageSize = PageSize.Fill,
                     contentPadding = PaddingValues(horizontal = 0.dp),
                     pageSpacing = 0.dp,
@@ -609,7 +608,7 @@ private fun BannerCarousel(
     }
 }
 
-private const val BannerAspect = 1.95f
+private const val BannerAspect = 1.65f
 
 @Composable
 private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
