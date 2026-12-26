@@ -93,6 +93,7 @@ import kotlinx.coroutines.delay
 private const val COLUMNS = 3
 private const val RECENT_STEP = 12
 private const val COMPLETED_COUNT = 33
+private const val GENRE_ROW_COUNT = 10
 private const val BANNER_COUNT = 5
 private const val BANNER_AUTOPLAY_MS = 5_000L
 private val GenreCardWidth = 150.dp
