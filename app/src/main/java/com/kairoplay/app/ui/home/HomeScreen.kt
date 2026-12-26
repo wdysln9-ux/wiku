@@ -138,7 +138,7 @@ fun HomeContent(
     val searching = trimmed.length >= 2
 
     var recentVisible by rememberSaveable { mutableIntStateOf(RECENT_STEP) }
-    val visibleGenreChips = remember { Genres.all.shuffled().take(3) }
+    val visibleGenreChips = Genres.all.take(3)
     val visibleGenreSections = remember { Genres.all.shuffled().take(3) }
 
     // Strip chat Global: ambil pesan terbaru tiap 30 detik selama Beranda terlihat.
@@ -849,16 +849,16 @@ private fun PosterSkeletonRow() {
 private fun GenreChip(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFF171A1F))
-            .border(1.dp, Color(0xFF202736), RoundedCornerShape(22.dp))
+            .border(1.dp, Color(0xFF202736), RoundedCornerShape(16.dp))
             .kairoClickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = KairoColors.TextPrimary,
             maxLines = 1,
         )
