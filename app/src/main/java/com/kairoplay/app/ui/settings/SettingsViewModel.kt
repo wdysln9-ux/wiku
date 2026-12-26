@@ -33,6 +33,12 @@ class SettingsViewModel(
     val animationsEnabled: StateFlow<Boolean> = settings.animationsEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    val showGlobalChat: StateFlow<Boolean> = settings.showGlobalChat
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    val showCarouselIndicators: StateFlow<Boolean> = settings.showCarouselIndicators
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
     val maxVideoHeight: StateFlow<Int> = settings.maxVideoHeight
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
@@ -47,6 +53,10 @@ class SettingsViewModel(
     fun setAnimationsEnabled(value: Boolean) {
         viewModelScope.launch { settings.setAnimationsEnabled(value) }
     }
+
+    fun setShowGlobalChat(value: Boolean) { viewModelScope.launch { settings.setShowGlobalChat(value) } }
+
+    fun setShowCarouselIndicators(value: Boolean) { viewModelScope.launch { settings.setShowCarouselIndicators(value) } }
 
     fun setMaxVideoHeight(value: Int) {
         viewModelScope.launch { settings.setMaxVideoHeight(value) }
