@@ -9,12 +9,12 @@ import androidx.compose.ui.graphics.Color
  */
 object KairoColors {
     // Latar: hitam-kebiruan, bukan abu netral. Cukup halus agar tetap terasa "gelap", bukan biru terang.
-    val BgTop = Color(0xFF0A0E16)
-    val BgBottom = Color(0xFF10151F)
+    val BgTop = Color(0xFF171717)
+    val BgBottom = Color(0xFF171717)
 
     /** Permukaan kartu datar dan penanda progres tonton. */
-    val Surface = Color(0xFF1B2030)
-    val SurfaceHigh = Color(0xFF262C40)
+    val Surface = Color(0xFF262626)
+    val SurfaceHigh = Color(0xFF303030)
     val Progress = Color(0xFFEF4444)
     val Blue = Color(0xFF4EA1FF)
 
