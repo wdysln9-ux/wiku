@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ripple.rememberRipple
+import androidx.compose.material3.ripple
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,7 +105,7 @@ fun GlassBottomBar(
                     modifier = Modifier
                         .clip(RoundedCornerShape(22.dp))
                         .background(pill)
-                        .indication(interactionSource, rememberRipple(bounded = true))
+                        .indication(interactionSource, ripple(bounded = true))
                         .padding(horizontal = pillHorizontalPadding, vertical = 7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
