@@ -808,6 +808,10 @@ class AnimeXApi(context: Context) {
         }
         return runCatching { java.time.Instant.parse(value).epochSecond }.getOrNull()
             ?: runCatching { java.time.OffsetDateTime.parse(value).toInstant().epochSecond }.getOrNull()
+            ?: runCatching {
+                java.time.LocalDateTime.parse(value, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                    .atZone(java.time.ZoneId.systemDefault()).toEpochSecond()
+            }.getOrNull()
     }
 
     private fun parseWeeklyScheduleTime(dayRaw: String?, timeRaw: String?): Long? {
