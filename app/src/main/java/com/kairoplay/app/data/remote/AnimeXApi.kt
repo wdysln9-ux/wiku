@@ -136,7 +136,20 @@ class AnimeXApi(context: Context) {
     /** Detail kompatibilitas lama; ID wajib tetap ID AnimeX, bukan hasil konversi MAL. */
     suspend fun detail(id: Int): Anime? = detail(idPrefs.getString(id.toString(), null) ?: id.toString())?.movie?.compatibilityAnime
     fun sourceIdForLocal(localId: Int): String? = idPrefs.getString(localId.toString(), null)
-    fun imageUrl(raw: String?): String? = absoluteImage(raw)
+    fun imageUrl(raw: String?): String? {
+        val value = raw?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", true) } ?: return null
+        if (value.startsWith("http://", true) || value.startsWith("https://", true) || value.startsWith("//")) {
+            return absoluteImage(value)
+        }
+        val pokemonId = value.toIntOrNull()
+        if (pokemonId != null && pokemonId >= 0) {
+            return "https://animein.net/assets/images/pokemon/pk_" + pokemonId.toString().padStart(3, '0') + ".gif"
+        }
+        if (value.startsWith("pk_", true)) {
+            return "https://animein.net/assets/images/pokemon/" + (if (value.endsWith(".gif", true)) value else value + ".gif")
+        }
+        return absoluteImage(value)
+    }
 
 
     suspend fun episodes(movieId: String, page: Int? = null): List<AnimeXEpisode> {
