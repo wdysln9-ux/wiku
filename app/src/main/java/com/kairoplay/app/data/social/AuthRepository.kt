@@ -33,7 +33,6 @@ class AuthRepository(
         if (_session.value != null) scope.launch {
             refreshProfile()
             runCatching { library.syncAnimeXFavorites() }
-            runCatching { library.syncAnimeXHistory() }
         }
     }
 
@@ -44,7 +43,6 @@ class AuthRepository(
         syncSession()
         refreshProfile()
         runCatching { library.syncAnimeXFavorites() }
-        runCatching { library.syncAnimeXHistory() }
         Unit
     }
 
