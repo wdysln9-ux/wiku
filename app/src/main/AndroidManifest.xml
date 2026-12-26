@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Wajib: Jikan API dan stream video memerlukan internet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Android 13+: izin menampilkan notifikasi episode baru (diminta saat pengguna menekan Subscribe). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".KairoPlayApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.KairoPlay"
+        android:usesCleartextTraffic="true">
+
+        <!-- ID aplikasi AdMob (bawaan: ID tes Google). Diisi dari build.gradle.kts lewat manifestPlaceholders. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
+        <!--
+            Layar utama dikunci portrait untuk browsing/detail.
+            Layar pemutar mengganti orientasi lewat kode (landscape fullscreen),
+            dan configChanges mencegah Activity dibuat ulang saat layar diputar.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:screenOrientation="portrait"
+            android:supportsPictureInPicture="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.KairoPlay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
