@@ -63,10 +63,10 @@ class StreamProvider(
 
         for (source in sources) {
             try {
-                val detailed = (source as? DetailedStreamSource)?.let { detailedSource ->
-                    withTimeoutOrNull(perSourceTimeoutMs) { detailedSource.resolveDetailed(request) }
-                }
-                if (detailed != null) {
+                val detailedSource = source as? DetailedStreamSource
+                if (detailedSource != null) {
+                    val detailed = withTimeoutOrNull(perSourceTimeoutMs) { detailedSource.resolveDetailed(request) }
+                        ?: continue
                     val validated = buildStream(detailed.url, source.name, source.isFallback)
                     if (validated != null) return StreamResult.Success(validated.copy(headers = detailed.headers))
                     problems += "${source.name}: URL tidak valid"
