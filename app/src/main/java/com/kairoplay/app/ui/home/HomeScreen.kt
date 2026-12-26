@@ -597,7 +597,7 @@ private fun BannerCarousel(
                 HorizontalPager(
                     state = pager,
                     contentPadding = PaddingValues(horizontal = 16.dp),
-                    pageSpacing = 12.dp,
+                    pageSpacing = 16.dp,
                 ) { page ->
                     val (rank, anime) = slides[page]
                     BannerSlide(rank = rank, anime = anime, onClick = { onOpenAnime(anime.malId) })
