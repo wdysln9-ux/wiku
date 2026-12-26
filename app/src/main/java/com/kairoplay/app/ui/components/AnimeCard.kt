@@ -33,7 +33,7 @@ import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.util.formatCompact
 
 /** Kartu grid dibuat mendekati rasio poster pada referensi Wibuku lama. */
-const val PosterAspect = 0.90f
+const val PosterAspect = 0.73f
 
 @Composable
 fun AnimeCard(
@@ -50,7 +50,7 @@ fun AnimeCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(PosterAspect)
-                .clip(RoundedCornerShape(13.dp)),
+                .clip(RoundedCornerShape(9.dp)),
         ) {
             PosterImage(
                 url = anime.imageUrl,
@@ -60,8 +60,8 @@ fun AnimeCard(
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0.55f to Color.Transparent,
-                        1f to Color(0xD9000000),
+                        0.68f to Color.Transparent,
+                        1f to Color(0xA6000000),
                     ),
                 ),
             )
@@ -69,23 +69,23 @@ fun AnimeCard(
                 NewBadge(Modifier.align(Alignment.TopStart))
             }
             anime.scoreLabel?.let { score ->
-                MiniScore(score, Modifier.align(Alignment.TopEnd).padding(5.dp))
+                MiniScore(score, Modifier.align(Alignment.TopEnd))
             }
             anime.episodeBadge?.let { label ->
                 Text(
                     text = label,
                     color = Color.White,
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 7.dp, bottom = 7.dp),
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 5.dp),
                 )
             }
         }
 
         anime.popularity?.let { count ->
             Row(
-                modifier = Modifier.padding(top = 7.dp, bottom = 3.dp),
+                modifier = Modifier.padding(top = 7.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -93,7 +93,7 @@ fun AnimeCard(
                     imageVector = KairoIcons.Eye,
                     contentDescription = null,
                     tint = Color(0xFF9A9A9A),
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(12.dp),
                 )
                 Text(
                     text = "${formatCompact(count)} views",
@@ -121,9 +121,9 @@ fun AnimeCard(
 fun NewBadge(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(bottomEnd = 12.dp))
+            .clip(RoundedCornerShape(bottomEnd = 10.dp))
             .background(Color(0xFF2196F3))
-            .padding(horizontal = 13.dp, vertical = 6.dp),
+            .padding(horizontal = 11.dp, vertical = 4.dp),
     ) {
         Text(
             text = "New",
@@ -139,9 +139,9 @@ fun NewBadge(modifier: Modifier = Modifier) {
 fun MiniScore(score: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(bottomStart = 9.dp))
+            .clip(RoundedCornerShape(bottomStart = 6.dp))
             .background(Color(0xB8000000))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .padding(horizontal = 5.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
