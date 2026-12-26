@@ -578,14 +578,16 @@ class AnimeXApi(context: Context) {
         val root = get(path, params)
         val data = root["data"]
         val dataObj = data as? JsonObject
-        val candidates = listOf("movie", "list", "data", "items", "schedule", "update", "hot", "popular", "new", "today")
+        val candidates = listOf("movie", "list", "data", "items", "schedule", "update", "hot", "popular", "new", "today", "result", "results")
+        val nestedData = dataObj?.obj("data")
         val array = when (data) {
             is JsonArray -> data
             is JsonObject -> candidates.firstNotNullOfOrNull { key -> data[key] as? JsonArray }
+                ?: nestedData?.let { nested -> candidates.firstNotNullOfOrNull { key -> nested[key] as? JsonArray } }
             else -> null
         } ?: candidates.firstNotNullOfOrNull { key -> root[key] as? JsonArray }
         val items = array?.mapNotNull { (it as? JsonObject)?.toAnime() }.orEmpty()
-        val pagination = dataObj?.obj("pagination") ?: root.obj("pagination")
+        val pagination = dataObj?.obj("pagination") ?: nestedData?.obj("pagination") ?: root.obj("pagination")
         val hasNext = pagination?.bool("has_next_page")
             ?: pagination?.bool("hasNextPage")
             ?: (items.size >= 24)
@@ -716,17 +718,26 @@ class AnimeXApi(context: Context) {
         val sourceId = str("id", "mal_id") ?: return null
         val id = sourceId.toIntOrNull() ?: (sourceId.hashCode() and Int.MAX_VALUE).takeIf { it != 0 } ?: return null
         val title = str("title", "name", "title_english")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val genres = str("genre", "genres").orEmpty()
-            .split(",", "|")
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
+        val genres = listOf("genre", "genres").firstNotNullOfOrNull { key ->
+            when (val value = this[key]) {
+                is JsonPrimitive -> value.contentOrNull?.split(",", "|")?.map(String::trim)?.filter(String::isNotEmpty)
+                is JsonArray -> value.mapNotNull { item ->
+                    when (item) {
+                        is JsonPrimitive -> item.contentOrNull?.trim()?.takeIf(String::isNotEmpty)
+                        is JsonObject -> item.str("name", "title", "label")
+                        else -> null
+                    }
+                }.takeIf { it.isNotEmpty() }
+                else -> null
+            }
+        }.orEmpty()
         idPrefs.edit().putString(id.toString(), sourceId).apply()
         return Anime(
             malId = id,
             title = title,
             sourceId = sourceId,
-            imageUrl = absoluteImage(str("image_poster", "image", "poster", "image_url")),
-            bannerUrl = absoluteImage(str("image_cover", "banner", "cover")),
+            imageUrl = absoluteImage(str("image_poster", "poster", "image", "image_url", "thumbnail", "cover")),
+            bannerUrl = absoluteImage(str("image_cover", "banner", "cover", "backdrop")),
             type = str("type", "format"),
             episodes = str("episode", "episodes", "episode_count")?.toIntOrNull(),
             status = str("status"),
@@ -736,9 +747,19 @@ class AnimeXApi(context: Context) {
             season = str("season"),
             duration = str("duration"),
             genres = genres,
-            latestEpisode = str("episode_index", "latest_episode")?.toIntOrNull(),
-            popularity = str("views", "popularity")?.toIntOrNull(),
+            latestEpisode = str("episode_index", "latest_episode", "last_episode")?.toIntOrNull(),
+            popularity = str("views", "popularity", "favorites")?.toIntOrNull(),
+            airingAt = parseAiringTimestamp(str("key_time_update", "key_time", "airing_at", "airingAt")),
         )
+    }
+
+    private fun parseAiringTimestamp(raw: String?): Long? {
+        val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        value.toLongOrNull()?.let { numeric ->
+            return if (numeric > 10_000_000_000L) numeric / 1_000L else numeric
+        }
+        return runCatching { java.time.Instant.parse(value).epochSecond }.getOrNull()
+            ?: runCatching { java.time.OffsetDateTime.parse(value).toInstant().epochSecond }.getOrNull()
     }
 
     private fun JsonObject.toAnimeXEpisode(): AnimeXEpisode? {
