@@ -15,6 +15,8 @@ import com.kairoplay.app.data.model.toWatchlistEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Watchlist + riwayat tontonan yang tersimpan lokal (Room) dan bertahan setelah aplikasi/HP ditutup. */
 class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXApi? = null) {
@@ -186,6 +188,106 @@ class LibraryRepository(private val dao: LibraryDao, private val animeX: AnimeXA
     suspend fun clearHistory() {
         dao.clearHistory()
         dao.clearEpisodeProgress()
+    }
+
+
+    /** JSON backup lokal berisi SEMUA judul dan seluruh progres episode. */
+    suspend fun exportHistoryBackup(): String {
+        val root = JSONObject()
+            .put("format", "wiku-watch-history")
+            .put("version", 1)
+            .put("exportedAt", System.currentTimeMillis())
+        val titles = JSONArray()
+        dao.getAllHistoryForBackup().forEach { item ->
+            titles.put(JSONObject()
+                .put("malId", item.malId)
+                .put("title", item.title)
+                .put("imageUrl", item.imageUrl)
+                .put("type", item.type)
+                .put("episodes", item.episodes)
+                .put("status", item.status)
+                .put("score", item.score)
+                .put("lastEpisode", item.lastEpisode)
+                .put("positionMs", item.positionMs)
+                .put("durationMs", item.durationMs)
+                .put("updatedAt", item.updatedAt))
+        }
+        val episodes = JSONArray()
+        dao.getAllEpisodeProgressForBackup().forEach { item ->
+            episodes.put(JSONObject()
+                .put("malId", item.malId)
+                .put("episode", item.episode)
+                .put("positionMs", item.positionMs)
+                .put("durationMs", item.durationMs)
+                .put("completed", item.completed)
+                .put("updatedAt", item.updatedAt))
+        }
+        root.put("animeHistory", titles)
+        root.put("episodeProgress", episodes)
+        return root.toString(2)
+    }
+
+    /** Impor mengganti seluruh riwayat yang ada; watchlist dan data lain tidak disentuh. */
+    suspend fun importHistoryBackup(json: String) {
+        val root = JSONObject(json)
+        require(root.optString("format") == "wiku-watch-history" && root.optInt("version") == 1) {
+            "Format file backup tidak dikenali."
+        }
+        val titles = root.optJSONArray("animeHistory") ?: JSONArray()
+        val episodes = root.optJSONArray("episodeProgress") ?: JSONArray()
+        require(titles.length() <= 100_000 && episodes.length() <= 1_000_000) {
+            "File backup terlalu besar."
+        }
+        fun JSONObject.nullableString(key: String): String? =
+            if (isNull(key) || !has(key)) null else optString(key)
+        fun JSONObject.nullableInt(key: String): Int? =
+            if (isNull(key) || !has(key)) null else optInt(key)
+        fun JSONObject.nullableDouble(key: String): Double? =
+            if (isNull(key) || !has(key)) null else optDouble(key)
+
+        val historyItems = buildList {
+            for (i in 0 until titles.length()) {
+                val item = titles.getJSONObject(i)
+                val malId = item.getInt("malId")
+                require(malId > 0)
+                add(AnimeHistoryEntity(
+                    malId = malId,
+                    title = item.getString("title"),
+                    imageUrl = item.nullableString("imageUrl"),
+                    type = item.nullableString("type"),
+                    episodes = item.nullableInt("episodes"),
+                    status = item.nullableString("status"),
+                    score = item.nullableDouble("score"),
+                    lastEpisode = item.optInt("lastEpisode"),
+                    positionMs = item.optLong("positionMs"),
+                    durationMs = item.optLong("durationMs"),
+                    updatedAt = item.optLong("updatedAt"),
+                ))
+            }
+        }
+        val progressItems = buildList {
+            for (i in 0 until episodes.length()) {
+                val item = episodes.getJSONObject(i)
+                val malId = item.getInt("malId")
+                val episode = item.getInt("episode")
+                require(malId > 0 && episode > 0)
+                add(EpisodeProgressEntity(
+                    malId = malId,
+                    episode = episode,
+                    positionMs = item.optLong("positionMs"),
+                    durationMs = item.optLong("durationMs"),
+                    completed = item.optBoolean("completed"),
+                    updatedAt = item.optLong("updatedAt"),
+                ))
+            }
+        }
+        require(historyItems.map { it.malId }.distinct().size == historyItems.size) {
+            "File backup memiliki data anime duplikat."
+        }
+        require(progressItems.map { it.malId to it.episode }.distinct().size == progressItems.size) {
+            "File backup memiliki data episode duplikat."
+        }
+        dao.replaceHistoryBackup(historyItems, progressItems)
     }
 
     private companion object {
