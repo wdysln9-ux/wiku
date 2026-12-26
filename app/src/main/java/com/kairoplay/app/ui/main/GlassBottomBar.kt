@@ -6,15 +6,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -25,35 +26,26 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kairoplay.app.R
-import com.kairoplay.app.ui.components.GlassSurface
 import com.kairoplay.app.ui.components.UserAvatar
 import com.kairoplay.app.ui.theme.KairoColors
 import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.ui.theme.kairoClickable
-import com.kairoplay.app.ui.theme.kairoGlow
 
-/** Tab utama aplikasi: Home, Jadwal, Jelajahi, Subscribed, Profil (urutan sama dengan aplikasi referensi). */
 enum class MainTab(val label: String, val icon: ImageVector) {
     HOME("Home", KairoIcons.Home),
     SCHEDULE("Jadwal", KairoIcons.Calendar),
-    EXPLORE("Jelajahi", KairoIcons.Explore),
+    HISTORY("Riwayat", KairoIcons.History),
     SUBSCRIBED("Subscribed", KairoIcons.Subscribed),
     TIMELINE("Profil", KairoIcons.Person),
 }
 
-/** Tinggi total area bar navigasi bawah (badan pil + jarak mengambang ke inset sistem). */
-val BottomBarHeight = 76.dp
-private val BarBodyHeight = 64.dp
-private val BarFloatGap = BottomBarHeight - BarBodyHeight
-private val PillShape = RoundedCornerShape(32.dp)
+/** Area navigasi datar yang menempel di bawah konten, di atas tombol navigasi sistem. */
+val BottomBarHeight = 68.dp
 
-/**
- * Bottom navigation ala "Liquid Glass" premium: pil kaca melayang (margin di semua sisi, bukan
- * menempel rata ke tepi layar), isi HANYA ikon tanpa label, tab terpilih ditandai lingkaran
- * highlight lembut + glow tipis di belakang ikonnya.
- */
 @Composable
 fun GlassBottomBar(
     selected: MainTab,
@@ -62,100 +54,69 @@ fun GlassBottomBar(
     avatarName: String? = null,
     avatarUrl: String? = null,
 ) {
-    GlassSurface(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 26.dp)
+            .background(KairoColors.BgTop)
             .navigationBarsPadding()
-            .padding(bottom = BarFloatGap)
-            .kairoGlow(color = KairoColors.IceCyan, shape = PillShape, alpha = 0.22f, spread = 9.dp, layers = 3),
-        shape = PillShape,
-        blur = true,
-        tintAlpha = 0.09f,
-        borderAlpha = 0.4f,
-        shadowElevation = 18.dp,
+            .height(BottomBarHeight)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(BarBodyHeight)
-                .padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MainTab.entries.forEach { tab ->
-                BottomBarItem(
-                    tab = tab,
-                    selected = tab == selected,
-                    onClick = { onSelect(tab) },
-                    avatarName = avatarName,
-                    avatarUrl = avatarUrl,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BottomBarItem(
-    tab: MainTab,
-    selected: Boolean,
-    onClick: () -> Unit,
-    avatarName: String? = null,
-    avatarUrl: String? = null,
-) {
-    val pill by animateColorAsState(
-        targetValue = if (selected) KairoColors.IceCyan.copy(alpha = 0.26f) else Color.Transparent,
-        animationSpec = tween(250),
-        label = "navPill",
-    )
-    val tint by animateColorAsState(
-        targetValue = if (selected) Color.White else KairoColors.TextSecondary,
-        animationSpec = tween(250),
-        label = "navTint",
-    )
-
-    Box(
-        modifier = Modifier
-            .size(46.dp)
-            .kairoClickable(role = Role.Tab, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .then(
-                    if (selected) {
-                        Modifier.kairoGlow(color = KairoColors.IceCyan, shape = CircleShape, alpha = 0.5f, spread = 7.dp, layers = 3)
+        MainTab.entries.forEach { tab ->
+            val active = tab == selected
+            val pill by animateColorAsState(
+                if (active) Color(0xFF4B4558) else Color.Transparent,
+                animationSpec = tween(180),
+                label = "navPill",
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(58.dp)
+                    .kairoClickable(role = Role.Tab) { onSelect(tab) }
+                    .padding(horizontal = 3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(pill)
+                        .padding(horizontal = if (active) 17.dp else 12.dp, vertical = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (tab == MainTab.TIMELINE) {
+                        if (avatarName != null) {
+                            UserAvatar(name = avatarName, avatarUrl = avatarUrl, size = 25.dp)
+                        } else {
+                            Image(
+                                painter = painterResource(R.drawable.kairo_logo),
+                                contentDescription = tab.label,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(25.dp).clip(RoundedCornerShape(50)),
+                            )
+                        }
                     } else {
-                        Modifier
-                    },
-                )
-                .clip(CircleShape)
-                .background(pill),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (tab == MainTab.TIMELINE) {
-                // Tab profil memakai avatar akun (logo K jika belum masuk), seperti aplikasi referensi.
-                if (avatarName != null) {
-                    UserAvatar(name = avatarName, avatarUrl = avatarUrl, size = 28.dp)
-                } else {
-                    Image(
-                        painter = painterResource(R.drawable.kairo_logo),
-                        contentDescription = tab.label,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape),
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.label,
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                }
+                if (active) {
+                    Text(
+                        text = tab.label,
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-            } else {
-                Icon(
-                    imageVector = tab.icon,
-                    contentDescription = tab.label,
-                    tint = tint,
-                    modifier = Modifier.size(24.dp),
-                )
             }
         }
     }
