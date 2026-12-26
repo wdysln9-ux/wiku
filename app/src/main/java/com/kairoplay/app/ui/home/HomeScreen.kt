@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -594,6 +596,8 @@ private fun BannerCarousel(
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 HorizontalPager(
                     state = pager,
+                    modifier = Modifier.fillMaxWidth().clipToBounds(),
+                    pageSize = PageSize.Fill,
                     contentPadding = PaddingValues(horizontal = 0.dp),
                     pageSpacing = 0.dp,
                 ) { page ->
