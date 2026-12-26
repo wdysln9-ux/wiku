@@ -122,6 +122,8 @@ fun HomeContent(
     onOpenChat: () -> Unit,
 ) {
     val socialState by social.state.collectAsStateWithLifecycle()
+    val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
+    val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val banner by viewModel.banner.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
@@ -142,7 +144,7 @@ fun HomeContent(
     val visibleGenreSections = remember { Genres.all.shuffled().take(3) }
 
     // Strip chat Global: ambil pesan terbaru tiap 30 detik selama Beranda terlihat.
-    PollWhileStarted(intervalMs = 30_000L, key = socialState.configured) { social.refreshLatest() }
+    PollWhileStarted(intervalMs = 30_000L, key = socialState.configured && showGlobalChat) { social.refreshLatest() }
 
     // Mulai/berhenti mencari -> kembali ke atas supaya hasil (atau Beranda) terlihat dari awal.
     LaunchedEffect(searching) { listState.scrollToItem(0) }
@@ -254,6 +256,7 @@ fun HomeContent(
                 state = banner,
                 onOpenAnime = onOpenAnime,
                 onRetry = viewModel::loadBanner,
+                showIndicators = showCarouselIndicators,
             )
         }
 
@@ -277,7 +280,7 @@ fun HomeContent(
         }
 
         // ---------- Strip chat Global ----------
-        if (socialState.configured) {
+        if (socialState.configured && showGlobalChat) {
             item(key = "global-strip") {
                 GlobalChatStrip(message = socialState.latestMessage, onClick = onOpenChat)
             }
@@ -561,6 +564,7 @@ private fun BannerCarousel(
     state: PagedState,
     onOpenAnime: (Int) -> Unit,
     onRetry: () -> Unit,
+    showIndicators: Boolean,
 ) {
     val ranked = state.items.mapIndexed { index, anime -> (index + 1) to anime }
     val withBanner = ranked.filter { it.second.bannerUrl != null }
@@ -602,21 +606,23 @@ private fun BannerCarousel(
                     val (rank, anime) = slides[page]
                     BannerSlide(rank = rank, anime = anime, onClick = { onOpenAnime(anime.malId) })
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    repeat(slides.size) { index ->
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 5.dp)
-                                .size(9.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (index == pager.currentPage) KairoColors.Blue else Color.White.copy(alpha = 0.25f),
-                                ),
-                        )
+                if (showIndicators) {
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        repeat(slides.size) { index ->
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 5.dp)
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (index == pager.currentPage) KairoColors.Blue else Color.White.copy(alpha = 0.25f),
+                                    ),
+                            )
+                        }
                     }
                 }
             }
