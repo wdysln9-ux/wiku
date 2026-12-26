@@ -22,6 +22,10 @@ class HistoryViewModel(private val library: LibraryRepository) : ViewModel() {
     val multi: StateFlow<List<EpisodeLogItem>?> = library.episodeLog
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    suspend fun exportBackup(): String = library.exportHistoryBackup()
+
+    suspend fun importBackup(json: String) = library.importHistoryBackup(json)
+
     fun removeTitles(malIds: Collection<Int>) {
         viewModelScope.launch { malIds.forEach { library.removeHistory(it) } }
     }
