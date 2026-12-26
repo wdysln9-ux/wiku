@@ -70,10 +70,17 @@ class AuthRepository(
         val data = root["data"] as? JsonObject ?: root
         val user = data["user"] as? JsonObject ?: data
         fun value(key: String): String? = user[key]?.jsonPrimitive?.contentOrNullSafe()
+        val activePokemon = (user["pokemon_active"] as? JsonObject)?.let { active ->
+            active["no"]?.jsonPrimitive?.contentOrNullSafe()
+                ?: active["pokemon"]?.jsonPrimitive?.contentOrNullSafe()
+                ?: active["id"]?.jsonPrimitive?.contentOrNullSafe()
+        }
+        val avatar = activePokemon ?: value("user_pokemon") ?: value("pokemon")
+            ?: value("avatar") ?: value("image") ?: value("avatar_url") ?: value("image_url")
         val profile = Profile(
             id = account.userId,
             username = value("username") ?: account.username.orEmpty(),
-            avatarUrl = api.imageUrl(value("pokemon") ?: value("user_pokemon") ?: value("image") ?: value("avatar") ?: value("avatar_url") ?: value("image_url")),
+            avatarUrl = api.imageUrl(avatar),
             xp = value("xp")?.toLongOrNull() ?: 0L,
             watchMinutes = value("watch_minutes")?.toLongOrNull() ?: 0L,
             checkinStreak = value("checkin_streak")?.toIntOrNull() ?: 0,
