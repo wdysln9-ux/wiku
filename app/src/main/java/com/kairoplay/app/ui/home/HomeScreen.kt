@@ -341,8 +341,8 @@ fun HomeContent(
                     } else {
                         Text(
                             text = if (recent.appendError != null) "Gagal memuat — coba lagi" else "Show More",
-                            color = KairoColors.TextSecondary,
-                            style = MaterialTheme.typography.labelLarge,
+                            color = KairoColors.TextPrimary,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             modifier = Modifier
                                 .kairoClickable(onClick = {
                                     recentVisible += RECENT_STEP
