@@ -21,6 +21,7 @@ data class ResolvedStream(
     val sourceName: String,
     val isFallback: Boolean,
     val kind: StreamKind,
+    val headers: Map<String, String> = emptyMap(),
 )
 
 sealed interface StreamResult {
@@ -37,6 +38,12 @@ interface StreamSource {
     val name: String
     val isFallback: Boolean get() = false
     suspend fun resolve(request: StreamRequest): String?
+}
+
+/** Sumber yang memerlukan header/referer khusus untuk mengakses media. */
+interface DetailedStreamSource : StreamSource {
+    suspend fun resolveDetailed(request: StreamRequest): ResolvedStream?
+    override suspend fun resolve(request: StreamRequest): String? = resolveDetailed(request)?.url
 }
 
 /**
@@ -56,6 +63,15 @@ class StreamProvider(
 
         for (source in sources) {
             try {
+                val detailed = (source as? DetailedStreamSource)?.let { detailedSource ->
+                    withTimeoutOrNull(perSourceTimeoutMs) { detailedSource.resolveDetailed(request) }
+                }
+                if (detailed != null) {
+                    val validated = buildStream(detailed.url, source.name, source.isFallback)
+                    if (validated != null) return StreamResult.Success(validated.copy(headers = detailed.headers))
+                    problems += "${source.name}: URL tidak valid"
+                    continue
+                }
                 val raw = withTimeoutOrNull(perSourceTimeoutMs) { source.resolve(request) }
                 if (raw == null) continue
                 val stream = buildStream(raw, source.name, source.isFallback)
