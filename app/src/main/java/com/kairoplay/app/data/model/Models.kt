@@ -39,6 +39,7 @@ data class Anime(
     val trailerUrl: String? = null,
     /** Gambar banner lebar (untuk carousel Beranda). */
     val bannerUrl: String? = null,
+    val imageColor: String? = null,
     /** Jumlah pengguna yang memasukkan anime ini ke daftar mereka di AniList (ukuran popularitas). */
     val popularity: Int? = null,
     /** Tautan resmi untuk menonton di platform berlisensi (data AniList); kosong jika tidak ada. */
