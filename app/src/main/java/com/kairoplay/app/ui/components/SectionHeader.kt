@@ -62,13 +62,13 @@ fun SectionHeader(
                 Text(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFB5B7B8),
+                    color = Color(0xFFC4C6C7),
                     maxLines = 1,
                 )
                 Icon(
                     imageVector = KairoIcons.ChevronRight,
                     contentDescription = null,
-                    tint = Color(0xFFB5B7B8),
+                    tint = Color(0xFFC4C6C7),
                     modifier = Modifier.size(18.dp),
                 )
             }
