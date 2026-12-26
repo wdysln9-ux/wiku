@@ -76,6 +76,7 @@ fun AnimeCard(
                     text = label,
                     color = Color.White,
                     fontSize = 14.sp,
+                    lineHeight = 17.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 5.dp),
@@ -99,6 +100,7 @@ fun AnimeCard(
                     text = "${formatCompact(count)} views",
                     color = Color(0xFFBDBDBD),
                     fontSize = 12.sp,
+                    lineHeight = 15.sp,
                     maxLines = 1,
                 )
             }
@@ -111,7 +113,6 @@ fun AnimeCard(
             lineHeight = 17.sp,
             fontWeight = FontWeight.Normal,
             maxLines = 2,
-            minLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
