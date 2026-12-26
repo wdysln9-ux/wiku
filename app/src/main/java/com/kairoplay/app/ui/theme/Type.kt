@@ -2,15 +2,29 @@ package com.kairoplay.app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import android.graphics.Typeface
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val Sans = FontFamily.SansSerif
+/** Memetakan pilihan pengguna ke font sistem yang tersedia di Android. Font yang tidak
+ * terpasang di perangkat akan otomatis memakai fallback sistem Android. */
+fun fontFamilyFromChoice(choice: String): FontFamily {
+    val familyName = when (choice) {
+        "san_francisco" -> "San Francisco"
+        "blink_mac" -> "BlinkMacSystemFont"
+        "segoe_ui" -> "Segoe UI"
+        "roboto" -> "Roboto"
+        "sans_serif" -> "sans-serif"
+        else -> null
+    }
+    val typeface = familyName?.let { Typeface.create(it, Typeface.NORMAL) } ?: Typeface.DEFAULT
+    return FontFamily(typeface)
+}
 
-val KairoTypography = Typography(
+fun kairoTypography(fontFamily: FontFamily) = Typography(
     headlineMedium = TextStyle(
-        fontFamily = Sans, fontWeight = FontWeight.Bold,
+        fontFamily = fontFamily, fontWeight = FontWeight.Bold,
         fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.5).sp,
     ),
     headlineSmall = TextStyle(
