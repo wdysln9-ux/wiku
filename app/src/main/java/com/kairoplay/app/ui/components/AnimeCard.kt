@@ -63,8 +63,10 @@ fun AnimeCard(
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0.68f to Color.Transparent,
-                        1f to Color(0x80000000),
+                        0.40f to Color.Transparent,
+                        0.58f to Color(0x26000000),
+                        0.78f to Color(0x66000000),
+                        1f to Color(0xB3000000),
                     ),
                 ),
             )
