@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import com.kairoplay.app.ui.navigation.KairoNavHost
 import com.kairoplay.app.ui.player.PipState
 import com.kairoplay.app.ui.theme.KairoPlayTheme
 import com.kairoplay.app.ui.theme.LocalAnimationsEnabled
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -55,6 +57,13 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            (application as KairoPlayApp).container.authRepository.refreshSessionIfNeeded()
         }
     }
 
