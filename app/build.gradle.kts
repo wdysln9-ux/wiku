@@ -142,6 +142,7 @@ dependencies {
 
     // ---------- Gambar poster ----------
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("io.coil-kt:coil-gif:2.7.0")
 
     // ---------- Penyimpanan lokal: Room (Watchlist + Riwayat) & DataStore (pengaturan) ----------
     implementation("androidx.room:room-runtime:2.6.1")
