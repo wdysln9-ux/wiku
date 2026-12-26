@@ -47,7 +47,7 @@ object AppViewModelProvider {
         }
         initializer {
             val container = kairoApp().container
-            HomeViewModel(container.animeRepository, container.libraryRepository, container.profileRepository)
+            HomeViewModel(container.animeRepository, container.libraryRepository, container.profileRepository, container.settings)
         }
         initializer {
             val container = kairoApp().container
