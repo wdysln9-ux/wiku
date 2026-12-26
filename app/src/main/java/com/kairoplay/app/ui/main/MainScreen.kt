@@ -48,8 +48,8 @@ import com.kairoplay.app.ui.AppViewModelProvider
 import com.kairoplay.app.ui.components.AuroraBackground
 import com.kairoplay.app.ui.components.LocalHazeState
 import com.kairoplay.app.ui.components.RoundFab
-import com.kairoplay.app.ui.explore.ExploreContent
-import com.kairoplay.app.ui.explore.ExploreViewModel
+import com.kairoplay.app.ui.history.HistoryContent
+import com.kairoplay.app.ui.history.HistoryViewModel
 import com.kairoplay.app.ui.home.HomeContent
 import com.kairoplay.app.ui.home.HomeViewModel
 import com.kairoplay.app.ui.list.ListKind
@@ -66,9 +66,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 
 /**
- * Layar utama dengan 5 tab: Home, Jadwal, Jelajahi, Subscribed, Profil (urutan seperti aplikasi referensi).
- * Latar aurora + konten tab adalah SUMBER blur (Modifier.haze); bottom bar kaca melayang di atasnya
- * dan mengaburkan apa pun yang ter-scroll di bawahnya.
+ * Layar utama dengan tab Home, Jadwal, Riwayat, Subscribed, dan Profil.
  */
 @Composable
 fun MainScreen(
@@ -84,7 +82,7 @@ fun MainScreen(
     val catalogVm: CatalogViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val homeVm: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val scheduleVm: ScheduleViewModel = viewModel(factory = AppViewModelProvider.Factory)
-    val exploreVm: ExploreViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    val historyVm: HistoryViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val subscribedVm: SubscribedViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val socialVm: SocialInfoViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val socialState by socialVm.state.collectAsStateWithLifecycle()
@@ -100,7 +98,7 @@ fun MainScreen(
     // Setiap tab punya state daftar sendiri (tidak boleh dibagi saat transisi antar-tab).
     val homeList = rememberLazyListState()
     val scheduleList = rememberLazyListState()
-    val exploreList = rememberLazyListState()
+    val historyList = rememberLazyListState()
     val subscribedList = rememberLazyListState()
 
     val resumeEpisode: (HistoryItem) -> Unit = { item ->
@@ -122,7 +120,7 @@ fun MainScreen(
                     .fillMaxSize()
                     .haze(state = hazeState),
             ) {
-                AuroraBackground()
+                Box(Modifier.fillMaxSize().background(KairoColors.BgTop))
 
                 AnimatedContent(
                     targetState = tab,
@@ -163,13 +161,12 @@ fun MainScreen(
                             onOpenAnime = onOpenAnime,
                         )
 
-                        MainTab.EXPLORE -> ExploreContent(
-                            viewModel = exploreVm,
-                            catalog = catalogVm,
-                            listState = exploreList,
+                        MainTab.HISTORY -> HistoryContent(
+                            viewModel = historyVm,
+                            listState = historyList,
                             contentPadding = contentPadding,
                             onOpenAnime = onOpenAnime,
-                            onOpenList = onOpenList,
+                            onPlayEpisode = onPlayEpisode,
                         )
 
                         MainTab.SUBSCRIBED -> SubscribedContent(
