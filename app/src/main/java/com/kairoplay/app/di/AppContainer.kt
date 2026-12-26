@@ -8,6 +8,8 @@ import com.kairoplay.app.data.local.KairoDatabase
 import com.kairoplay.app.data.local.MinigameStatsStore
 import com.kairoplay.app.data.local.SettingsStore
 import com.kairoplay.app.data.remote.AnimeXApi
+import com.kairoplay.app.data.remote.AniListSource
+import com.kairoplay.app.data.remote.NetworkModule
 import com.kairoplay.app.data.repository.AnimeRepository
 import com.kairoplay.app.data.repository.LibraryRepository
 import com.kairoplay.app.data.repository.ProfileRepository
@@ -38,7 +40,10 @@ class AppContainer(context: Context) {
         .build()
 
     private val animeXApi = AnimeXApi(appContext)
-    val animeRepository = AnimeRepository(animeX = animeXApi)
+    val animeRepository = AnimeRepository(
+        aniList = AniListSource(NetworkModule.createAniListApi()),
+        jikan = NetworkModule.createJikanApi(appContext.cacheDir),
+    )
 
     val libraryRepository = LibraryRepository(database.libraryDao(), animeXApi)
 
