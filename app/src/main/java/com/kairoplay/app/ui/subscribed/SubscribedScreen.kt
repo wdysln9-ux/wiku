@@ -145,15 +145,10 @@ private fun Header(state: SubscribedState, onSort: (SubscribedSort) -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
 
     // Kartu Liquid Glass tipis, senada dengan header Jadwal/Beranda (tetap simpel, cuma lebih "hidup").
-    GlassSurface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .kairoGlow(color = KairoColors.IceCyan, shape = RoundedCornerShape(24.dp), alpha = 0.16f, spread = 8.dp),
-        shape = RoundedCornerShape(24.dp),
-        tintAlpha = 0.06f,
-        borderAlpha = 0.4f,
-        shadowElevation = 8.dp,
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(
             modifier = Modifier
