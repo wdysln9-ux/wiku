@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kairoplay.app.data.model.Anime
 import com.kairoplay.app.ui.theme.KairoIcons
+import com.kairoplay.app.ui.theme.KairoColors
 import com.kairoplay.app.util.formatCompact
 
 /** Kartu grid dibuat mendekati rasio poster pada referensi Wibuku lama. */
@@ -63,10 +64,10 @@ fun AnimeCard(
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0.40f to Color.Transparent,
-                        0.58f to Color(0x26000000),
-                        0.78f to Color(0x66000000),
-                        1f to Color(0xB3000000),
+                        0.42f to Color.Transparent,
+                        0.62f to KairoColors.BgBottom.copy(alpha = 0.35f),
+                        0.82f to KairoColors.BgBottom.copy(alpha = 0.75f),
+                        1f to KairoColors.BgBottom,
                     ),
                 ),
             )
