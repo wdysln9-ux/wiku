@@ -32,6 +32,9 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
 
+        // Samakan area tombol navigasi Android dengan latar aplikasi dan pertahankan tombol sistem terlihat.
+        window.navigationBarColor = Color.rgb(23, 23, 23)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // Hilangkan scrim kontras otomatis agar bottom bar kaca terlihat menyatu dengan latar.
             window.isNavigationBarContrastEnforced = false
