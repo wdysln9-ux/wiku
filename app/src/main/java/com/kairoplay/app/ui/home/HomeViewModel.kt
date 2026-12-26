@@ -160,7 +160,7 @@ class HomeViewModel(
         const val BANNER_PER_PAGE = 8
         const val RECENT_PER_PAGE = 30
         const val HOT_PER_PAGE = 8
-        const val COMPLETED_PER_PAGE = 15
+        const val COMPLETED_PER_PAGE = 36
         const val GENRE_PER_PAGE = 9
     }
 }
