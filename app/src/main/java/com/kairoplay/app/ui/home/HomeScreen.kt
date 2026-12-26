@@ -124,6 +124,8 @@ fun HomeContent(
 ) {
     var carouselImageColor by remember { mutableStateOf(Color.Transparent) }
     val animatedCarouselColor by androidx.compose.animation.animateColorAsState(targetValue = carouselImageColor, animationSpec = androidx.compose.animation.core.tween(900), label = "carouselImageColor")
+    // Kurangi saturasi warna AniList dengan mencampurnya sedikit ke warna dasar aplikasi.
+    val softenedCarouselColor = androidx.compose.ui.graphics.lerp(animatedCarouselColor, KairoColors.BgBottom, 0.38f)
     val socialState by social.state.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
@@ -154,11 +156,11 @@ fun HomeContent(
     LaunchedEffect(searching) { listState.scrollToItem(0) }
 
     Box(modifier = Modifier.fillMaxSize().background(KairoColors.BgBottom)) {
-        Box(modifier = Modifier.fillMaxWidth().height(1050.dp).background(Brush.verticalGradient(
+        Box(modifier = Modifier.fillMaxWidth().height(820.dp).background(Brush.verticalGradient(
             0.00f to KairoColors.BgBottom,
             0.12f to KairoColors.BgBottom,
-            0.22f to animatedCarouselColor.copy(alpha = 0.34f),
-            0.48f to animatedCarouselColor.copy(alpha = 0.23f),
+            0.22f to softenedCarouselColor.copy(alpha = 0.26f),
+            0.48f to softenedCarouselColor.copy(alpha = 0.17f),
             0.72f to KairoColors.BgBottom,
             1.00f to KairoColors.BgBottom,
         )))
