@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,6 +31,26 @@ interface LibraryDao {
     suspend fun removeWatchlist(malId: Int)
 
     // ---------------- Riwayat per judul ----------------
+
+    @Query("SELECT * FROM anime_history ORDER BY updatedAt DESC")
+    suspend fun getAllHistoryForBackup(): List<AnimeHistoryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHistoryBackup(items: List<AnimeHistoryEntity>)
+
+    @Query("SELECT * FROM episode_progress ORDER BY updatedAt DESC")
+    suspend fun getAllEpisodeProgressForBackup(): List<EpisodeProgressEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertEpisodeProgressBackup(items: List<EpisodeProgressEntity>)
+
+    @Transaction
+    suspend fun replaceHistoryBackup(history: List<AnimeHistoryEntity>, progress: List<EpisodeProgressEntity>) {
+        clearHistory()
+        clearEpisodeProgress()
+        if (history.isNotEmpty()) insertHistoryBackup(history)
+        if (progress.isNotEmpty()) insertEpisodeProgressBackup(progress)
+    }
 
     @Query("SELECT * FROM anime_history ORDER BY updatedAt DESC")
     fun observeHistory(): Flow<List<AnimeHistoryEntity>>
