@@ -78,6 +78,8 @@ fun SettingsScreen(
     val autoNext by viewModel.autoPlayNext.collectAsStateWithLifecycle()
     val animations by viewModel.animationsEnabled.collectAsStateWithLifecycle()
     val maxHeight by viewModel.maxVideoHeight.collectAsStateWithLifecycle()
+    val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
+    val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
     val blockedUsers by viewModel.blockedUsers.collectAsStateWithLifecycle()
     val account by accountViewModel.state.collectAsStateWithLifecycle()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -137,6 +139,22 @@ fun SettingsScreen(
                             "Matikan jika HP terasa berat atau kamu tidak suka gerakan.",
                         checked = animations,
                         onCheckedChange = viewModel::setAnimationsEnabled,
+                    )
+                }
+
+                SettingsCard(title = "Tampilan Beranda") {
+                    ToggleRow(
+                        title = "Tampilkan Global Chat",
+                        description = "Sembunyikan strip Global Chat di halaman Beranda.",
+                        checked = showGlobalChat,
+                        onCheckedChange = viewModel::setShowGlobalChat,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    ToggleRow(
+                        title = "Tampilkan titik carousel",
+                        description = "Sembunyikan indikator titik di bawah carousel.",
+                        checked = showCarouselIndicators,
+                        onCheckedChange = viewModel::setShowCarouselIndicators,
                     )
                 }
 
