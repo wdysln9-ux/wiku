@@ -25,7 +25,7 @@ import kotlinx.serialization.json.JsonObject
 @Serializable data class AniExternalLink(val site: String? = null, val url: String? = null, val type: String? = null)
 @Serializable data class AniTrailer(val id: String? = null, val site: String? = null)
 @Serializable data class AniTitle(val romaji: String? = null, val english: String? = null)
-@Serializable data class AniCover(val large: String? = null, val extraLarge: String? = null)
+@Serializable data class AniCover(val large: String? = null, val extraLarge: String? = null, val color: String? = null)
 @Serializable data class AniDate(val year: Int? = null, val month: Int? = null, val day: Int? = null)
 @Serializable data class AniStudios(val nodes: List<AniStudio>? = null)
 @Serializable data class AniStudio(val name: String? = null)
