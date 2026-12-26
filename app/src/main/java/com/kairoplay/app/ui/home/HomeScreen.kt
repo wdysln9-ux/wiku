@@ -138,7 +138,7 @@ fun HomeContent(
     val searching = trimmed.length >= 2
 
     var recentVisible by rememberSaveable { mutableIntStateOf(RECENT_STEP) }
-    val visibleGenreChips = Genres.all.take(3)
+    val visibleGenreChips = Genres.all
     val visibleGenreSections = remember { Genres.all.shuffled().take(3) }
 
     // Strip chat Global: ambil pesan terbaru tiap 30 detik selama Beranda terlihat.
