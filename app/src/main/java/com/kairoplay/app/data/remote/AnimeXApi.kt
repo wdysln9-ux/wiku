@@ -186,7 +186,7 @@ class AnimeXApi(context: Context) {
                 ?: results.firstOrNull()?.sourceId
         } ?: return null
         val episode = episodes(movieId).firstOrNull {
-            it.index?.toIntOrNull() == episodeNumber
+            Regex("\\d+").find(it.index.orEmpty())?.value?.toIntOrNull() == episodeNumber
         } ?: return null
         return servers(episode.id).firstOrNull { server ->
             val type = server.type.orEmpty().lowercase()
@@ -762,7 +762,8 @@ class AnimeXApi(context: Context) {
             genres = genres,
             latestEpisode = str("episode_index", "latest_episode", "last_episode")?.toIntOrNull(),
             popularity = str("views", "popularity", "favorites")?.toIntOrNull(),
-            airingAt = parseAiringTimestamp(str("key_time_update", "key_time", "airing_at", "airingAt")),
+            airingAt = parseAiringTimestamp(str("key_time_update", "key_time", "airing_at", "airingAt"))
+                ?: parseWeeklyScheduleTime(str("day"), str("time")),
         )
     }
 
@@ -773,6 +774,25 @@ class AnimeXApi(context: Context) {
         }
         return runCatching { java.time.Instant.parse(value).epochSecond }.getOrNull()
             ?: runCatching { java.time.OffsetDateTime.parse(value).toInstant().epochSecond }.getOrNull()
+    }
+
+    private fun parseWeeklyScheduleTime(dayRaw: String?, timeRaw: String?): Long? {
+        val day = dayRaw?.trim()?.uppercase(java.util.Locale.ROOT) ?: return null
+        val time = timeRaw?.trim()?.let { Regex("""(\\d{1,2}:\\d{2})""").find(it)?.value } ?: return null
+        val dayOfWeek = when (day) {
+            "MONDAY", "MON", "SENIN" -> java.time.DayOfWeek.MONDAY
+            "TUESDAY", "TUE", "SELASA" -> java.time.DayOfWeek.TUESDAY
+            "WEDNESDAY", "WED", "RABU" -> java.time.DayOfWeek.WEDNESDAY
+            "THURSDAY", "THU", "KAMIS" -> java.time.DayOfWeek.THURSDAY
+            "FRIDAY", "FRI", "JUMAT", "JUM'AT" -> java.time.DayOfWeek.FRIDAY
+            "SATURDAY", "SAT", "SABTU" -> java.time.DayOfWeek.SATURDAY
+            "SUNDAY", "SUN", "MINGGU" -> java.time.DayOfWeek.SUNDAY
+            else -> return null
+        }
+        val localTime = runCatching { java.time.LocalTime.parse(time) }.getOrNull() ?: return null
+        val today = java.time.LocalDate.now()
+        val date = today.with(java.time.temporal.TemporalAdjusters.nextOrSame(dayOfWeek))
+        return date.atTime(localTime).atZone(java.time.ZoneId.systemDefault()).toEpochSecond()
     }
 
     private fun JsonObject.toAnimeXEpisode(): AnimeXEpisode? {
