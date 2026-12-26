@@ -260,6 +260,7 @@ fun GlassTextField(
         tintAlpha = if (flatStyle) 1f else 0.07f,
         fillBrush = if (flatStyle) Brush.linearGradient(listOf(Color(0xFF222224), Color(0xFF222224))) else null,
         borderAlpha = if (flatStyle) 0f else 0.35f,
+        specular = !flatStyle,
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
