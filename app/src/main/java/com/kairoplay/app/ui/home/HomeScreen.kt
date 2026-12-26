@@ -596,20 +596,35 @@ private fun BannerCarousel(
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth(),
-                    pageSize = PageSize.Fill,
-                    contentPadding = PaddingValues(horizontal = 0.dp),
-                    pageSpacing = 0.dp,
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    pageSpacing = 12.dp,
                 ) { page ->
                     val (rank, anime) = slides[page]
                     BannerSlide(rank = rank, anime = anime, onClick = { onOpenAnime(anime.malId) })
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    repeat(slides.size) { index ->
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 5.dp)
+                                .size(9.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (index == pager.currentPage) KairoColors.Blue else Color.White.copy(alpha = 0.25f),
+                                ),
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-private const val BannerAspect = 1.65f
+private const val BannerAspect = 2.1f
 
 @Composable
 private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
