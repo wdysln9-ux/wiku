@@ -78,6 +78,7 @@ class AnimeXApi(context: Context) {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val guestMutex = Mutex()
+    private val accountRefreshMutex = Mutex()
 
     @Volatile private var guestToken: String? = null
     @Volatile private var guestRefreshAtMs: Long = 0L
@@ -248,12 +249,17 @@ class AnimeXApi(context: Context) {
         }
     }
 
-    suspend fun refreshAccount(): AccountSession? {
-        val current = currentAccount() ?: return null
-        val refresh = current.refreshToken ?: return null
+    suspend fun refreshAccount(): AccountSession? = accountRefreshMutex.withLock {
+        val current = currentAccount() ?: return@withLock null
+        val refresh = current.refreshToken?.takeIf { it.isNotBlank() } ?: return@withLock null
+        // Request lain mungkin sudah memperbarui token saat kita menunggu mutex.
+        val latest = currentAccount() ?: return@withLock null
+        if (latest.accessToken != current.accessToken && latest.refreshAtMs > System.currentTimeMillis()) {
+            return@withLock latest
+        }
         val root = execute("POST", "auth/refresh", emptyMap(),
             buildJsonObject { put("refresh_token", refresh) }.toString(), null, includeGuest = false)
-        return saveAccount(root, current)
+        saveAccount(root, latest)
     }
 
     // Endpoint sosial resmi AnimeX (lihat NativeCore path dan UserApiSocial pada AnimeX-App).
@@ -576,15 +582,20 @@ class AnimeXApi(context: Context) {
         val user = data.obj("user") ?: JsonObject(emptyMap())
         val access = tokens.str("access_token") ?: throw IOException(root.str("message") ?: "Login AnimeX gagal.")
         val refresh = tokens.str("refresh_token") ?: previous?.refreshToken
-        val expiresIn = tokens.str("expires_in")?.toLongOrNull()?.coerceAtLeast(60L) ?: 600L
-        val refreshAfter = tokens.str("refresh_after")?.toLongOrNull()?.takeIf { it > 0L }
+        val tokenExpiry = tokens.str("expires_at", "expiresAt", "exp")?.toLongOrNull()
+            ?.let { if (it > 10_000_000_000L) it else it * 1_000L }
+            ?: accessTokenExpiry(access)
+        val expiresIn = tokens.str("expires_in", "expiresIn")?.toLongOrNull()?.takeIf { it > 0L }
+            ?: tokenExpiry?.let { ((it - System.currentTimeMillis()) / 1_000L).coerceAtLeast(60L) }
+            ?: 3_600L
+        val refreshAfter = tokens.str("refresh_after", "refreshAfter")?.toLongOrNull()?.takeIf { it > 0L }
             ?: (expiresIn - 60L).coerceAtLeast(expiresIn / 2L).coerceAtLeast(30L)
         val userId = user.str("id") ?: previous?.userId ?: throw IOException("Respons login AnimeX tidak memiliki ID akun.")
         val username = user.str("username") ?: previous?.username
         val email = user.str("email") ?: previous?.email
         val now = System.currentTimeMillis()
-        val expiry = now + expiresIn * 1000L
-        val refreshAt = now + refreshAfter * 1000L
+        val expiry = tokenExpiry?.takeIf { it > now } ?: now + expiresIn * 1_000L
+        val refreshAt = minOf(now + refreshAfter * 1_000L, expiry - 30_000L).coerceAtLeast(now)
         tokens.str("guest_token")?.let {
             guestToken = it
             guestRefreshAtMs = refreshAt
@@ -594,6 +605,16 @@ class AnimeXApi(context: Context) {
             .putLong("expires_at", expiry).putLong("refresh_at", refreshAt).apply()
         return AccountSession(userId, username, email, access, refresh, expiry, refreshAt)
     }
+
+    private fun accessTokenExpiry(token: String): Long? = runCatching {
+        val payload = token.split(".").getOrNull(1) ?: return@runCatching null
+        val decoded = android.util.Base64.decode(
+            payload + "=".repeat((4 - payload.length % 4) % 4),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING,
+        )
+        val claims = json.parseToJsonElement(decoded.toString(Charsets.UTF_8)).jsonObject
+        claims["exp"]?.jsonPrimitive?.content?.toLongOrNull()?.times(1_000L)
+    }.getOrNull()
 
     private fun androidDeviceName(): String =
         listOfNotNull(android.os.Build.MANUFACTURER?.trim(), android.os.Build.MODEL?.trim())
