@@ -778,7 +778,7 @@ class AnimeXApi(context: Context) {
 
     private fun parseWeeklyScheduleTime(dayRaw: String?, timeRaw: String?): Long? {
         val day = dayRaw?.trim()?.uppercase(java.util.Locale.ROOT) ?: return null
-        val time = timeRaw?.trim()?.let { Regex("""(\\d{1,2}:\\d{2})""").find(it)?.value } ?: return null
+        val time = timeRaw?.trim()?.let { Regex("""(\d{1,2}:\d{2})""").find(it)?.value } ?: return null
         val dayOfWeek = when (day) {
             "MONDAY", "MON", "SENIN" -> java.time.DayOfWeek.MONDAY
             "TUESDAY", "TUE", "SELASA" -> java.time.DayOfWeek.TUESDAY
