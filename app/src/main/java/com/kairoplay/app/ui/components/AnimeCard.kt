@@ -24,7 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,7 +36,7 @@ import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.util.formatCompact
 
 /** Kartu grid dibuat mendekati rasio poster pada referensi Wibuku lama. */
-const val PosterAspect = 0.73f
+const val PosterAspect = 0.76f
 
 @Composable
 fun AnimeCard(
@@ -61,7 +64,7 @@ fun AnimeCard(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
                         0.68f to Color.Transparent,
-                        1f to Color(0xA6000000),
+                        1f to Color(0x80000000),
                     ),
                 ),
             )
@@ -107,7 +110,14 @@ fun AnimeCard(
         }
 
         Text(
-            text = anime.title,
+            text = buildAnnotatedString {
+                val firstWordEnd = anime.title.indexOfFirst { it.isWhitespace() }
+                    .let { if (it == -1) anime.title.length else it }
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) {
+                    append(anime.title.substring(0, firstWordEnd))
+                }
+                append(anime.title.substring(firstWordEnd))
+            },
             color = Color(0xFFF5F5F5),
             fontSize = 14.sp,
             lineHeight = 17.sp,
@@ -124,13 +134,13 @@ fun NewBadge(modifier: Modifier = Modifier) {
         modifier = modifier
             .clip(RoundedCornerShape(bottomEnd = 10.dp))
             .background(Color(0xFF2196F3))
-            .padding(horizontal = 11.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {
         Text(
             text = "New",
             color = Color.White,
-            fontSize = 14.sp,
-            lineHeight = 17.sp,
+            fontSize = 15.sp,
+            lineHeight = 18.sp,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -140,23 +150,23 @@ fun NewBadge(modifier: Modifier = Modifier) {
 fun MiniScore(score: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(bottomStart = 6.dp))
+            .clip(RoundedCornerShape(bottomStart = 10.dp))
             .background(Color(0xB8000000))
-            .padding(horizontal = 5.dp, vertical = 2.dp),
+            .padding(horizontal = 6.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = KairoIcons.Star,
             contentDescription = null,
             tint = Color(0xFFFFC107),
-            modifier = Modifier.size(13.dp),
+            modifier = Modifier.size(14.dp),
         )
-        Spacer(Modifier.width(2.dp))
+        Spacer(Modifier.width(3.dp))
         Text(
             text = score,
             color = Color.White,
-            fontSize = 12.sp,
-            lineHeight = 14.sp,
+            fontSize = 13.sp,
+            lineHeight = 15.sp,
         )
     }
 }
