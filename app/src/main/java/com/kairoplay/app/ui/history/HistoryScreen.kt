@@ -3,6 +3,7 @@ package com.kairoplay.app.ui.history
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import com.kairoplay.app.ui.theme.kairoClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -399,6 +400,7 @@ private fun HistoryHeader(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HeroCard(item: HistoryItem, onClick: () -> Unit, onLongClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
@@ -500,6 +502,7 @@ private fun remainingLabel(item: HistoryItem): String {
     return "sisa $minutes menit"
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryRow(
     row: LogRow,
