@@ -187,10 +187,20 @@ class AnimeXApi(context: Context) {
 
     suspend fun servers(episodeId: String): List<AnimeXServer> {
         requireSafeId(episodeId)
-        val root = get("3/2/episode/streamnew/$episodeId", emptyMap())
+        val path = "3/2/episode/streamnew/$episodeId"
+        val account = currentAccount()
+        val root = try {
+            execute("GET", path, emptyMap(), null, ensureGuestToken(), bearer = account?.accessToken)
+        } catch (first: IOException) {
+            if (!first.message.orEmpty().contains("401") || account == null) throw first
+            val refreshed = refreshAccount() ?: throw first
+            execute("GET", path, emptyMap(), null, ensureGuestToken(force = true), bearer = refreshed.accessToken)
+        }
         val data = root.obj("data") ?: root
-        return (data["server"] as? JsonArray)
-            ?.mapNotNull { (it as? JsonObject)?.toAnimeXServer() }
+        val rows = (data["server"] as? JsonArray)
+            ?: (data.obj("stream")?.get("server") as? JsonArray)
+            ?: (root["server"] as? JsonArray)
+        return rows?.mapNotNull { (it as? JsonObject)?.toAnimeXServer() }
             ?.filter { it.url.isNotBlank() }
             .orEmpty()
     }
