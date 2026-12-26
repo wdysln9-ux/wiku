@@ -38,6 +38,22 @@ class AuthRepository(
 
     suspend fun isConfigured(): Boolean = true
 
+    /**
+     * Periksa sesi saat aplikasi kembali ke foreground. Refresh hanya dilakukan
+     * ketika waktunya sudah tiba; kegagalan jaringan tidak menghapus sesi lokal.
+     */
+    suspend fun refreshSessionIfNeeded() {
+        val account = api.currentAccount() ?: return
+        val now = System.currentTimeMillis()
+        val refreshAt = account.refreshAtMs.takeIf { it > 0L }
+            ?: account.expiresAtMs.takeIf { it > 0L }?.minus(60_000L)
+            ?: Long.MAX_VALUE
+        if (refreshAt <= now) {
+            val refreshed = runCatching { api.refreshAccount() }.getOrNull()
+            if (refreshed != null) syncSession()
+        }
+    }
+
     suspend fun signIn(email: String, password: String): Result<Unit> = runCatching {
         api.signIn(email.trim(), password)
         syncSession()
