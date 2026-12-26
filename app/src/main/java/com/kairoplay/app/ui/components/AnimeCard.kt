@@ -64,9 +64,9 @@ fun AnimeCard(
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0.42f to Color.Transparent,
-                        0.62f to KairoColors.BgBottom.copy(alpha = 0.35f),
-                        0.82f to KairoColors.BgBottom.copy(alpha = 0.75f),
+                        0.80f to Color.Transparent,
+                        0.88f to KairoColors.BgBottom.copy(alpha = 0.35f),
+                        0.95f to KairoColors.BgBottom.copy(alpha = 0.75f),
                         1f to KairoColors.BgBottom,
                     ),
                 ),
