@@ -578,10 +578,16 @@ class AnimeXApi(context: Context) {
 
     private fun saveAccount(root: JsonObject, previous: AccountSession? = null): AccountSession {
         val data = root.obj("data") ?: root
-        val tokens = data.obj("tokens") ?: data
-        val user = data.obj("user") ?: JsonObject(emptyMap())
-        val access = tokens.str("access_token") ?: throw IOException(root.str("message") ?: "Login AnimeX gagal.")
-        val refresh = tokens.str("refresh_token") ?: previous?.refreshToken
+        val tokens = data.obj("tokens") ?: root.obj("tokens") ?: data
+        val user = data.obj("user") ?: root.obj("user") ?: JsonObject(emptyMap())
+        val access = tokens.str("access_token", "accessToken", "token")
+            ?: data.str("access_token", "accessToken")
+            ?: root.str("access_token", "accessToken")
+            ?: throw IOException(root.str("message") ?: "Login AnimeX gagal.")
+        val refresh = tokens.str("refresh_token", "refreshToken")
+            ?: data.str("refresh_token", "refreshToken")
+            ?: root.str("refresh_token", "refreshToken")
+            ?: previous?.refreshToken
         val tokenExpiry = tokens.str("expires_at", "expiresAt", "exp")?.toLongOrNull()
             ?.let { if (it > 10_000_000_000L) it else it * 1_000L }
             ?: accessTokenExpiry(access)
@@ -596,13 +602,17 @@ class AnimeXApi(context: Context) {
         val now = System.currentTimeMillis()
         val expiry = tokenExpiry?.takeIf { it > now } ?: now + expiresIn * 1_000L
         val refreshAt = minOf(now + refreshAfter * 1_000L, expiry - 30_000L).coerceAtLeast(now)
-        tokens.str("guest_token")?.let {
-            guestToken = it
-            guestRefreshAtMs = refreshAt
+        tokens.str("guest_token")?.let { guest ->
+            val guestExpiresIn = tokens.str("guest_expires_in")?.toLongOrNull()?.takeIf { it > 0L } ?: 600L
+            val guestRefreshAfter = tokens.str("guest_refresh_after")?.toLongOrNull()?.takeIf { it > 0L }
+                ?: (guestExpiresIn - 60L).coerceAtLeast(guestExpiresIn / 2L).coerceAtLeast(30L)
+            guestToken = guest
+            guestRefreshAtMs = now + guestRefreshAfter * 1_000L
         }
-        accountPrefs.edit().putString("access_token", access).putString("refresh_token", refresh)
+        val saved = accountPrefs.edit().putString("access_token", access).putString("refresh_token", refresh)
             .putString("user_id", userId).putString("username", username).putString("email", email)
-            .putLong("expires_at", expiry).putLong("refresh_at", refreshAt).apply()
+            .putLong("expires_at", expiry).putLong("refresh_at", refreshAt).commit()
+        if (!saved) throw IOException("Sesi akun gagal disimpan ke perangkat.")
         return AccountSession(userId, username, email, access, refresh, expiry, refreshAt)
     }
 
@@ -753,7 +763,7 @@ class AnimeXApi(context: Context) {
                     path != "auth/refresh"
                 ) {
                     val refreshed = runCatching { refreshAccount() }.getOrNull()
-                    if (refreshed != null && refreshed.accessToken != effectiveBearer) {
+                    if (refreshed != null) {
                         return@withContext execute(
                             method = method,
                             path = path,
