@@ -53,22 +53,22 @@ fun SectionHeader(
             Row(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(KairoColors.Surface)
-                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+                    .background(Color(0xFF28292B))
+                    .border(1.dp, Color(0xFF414345), CircleShape)
                     .kairoClickable(onClick = onAction)
-                    .padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = actionLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = KairoColors.TextSecondary,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFB5B7B8),
                     maxLines = 1,
                 )
                 Icon(
                     imageVector = KairoIcons.ChevronRight,
                     contentDescription = null,
-                    tint = KairoColors.TextSecondary,
+                    tint = Color(0xFFB5B7B8),
                     modifier = Modifier.size(18.dp),
                 )
             }
