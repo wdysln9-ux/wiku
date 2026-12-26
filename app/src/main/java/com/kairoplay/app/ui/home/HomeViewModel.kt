@@ -29,7 +29,14 @@ class HomeViewModel(
     private val repository: AnimeRepository,
     library: LibraryRepository,
     profile: ProfileRepository,
+    private val settings: com.kairoplay.app.data.local.SettingsStore,
 ) : ViewModel() {
+
+    val showGlobalChat: StateFlow<Boolean> = settings.showGlobalChat
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    val showCarouselIndicators: StateFlow<Boolean> = settings.showCarouselIndicators
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     val stats: StateFlow<ProfileStats> = profile.stats
         .stateIn(
