@@ -82,31 +82,19 @@ class AnimeXApi(context: Context) {
     @Volatile private var guestToken: String? = null
     @Volatile private var guestRefreshAtMs: Long = 0L
 
+    /**
+     * Endpoint katalog beranda AnimeX bersifat per-section: 3/2/home/{section}.
+     * Endpoint data/home/list hanya mengembalikan ringkasan seluruh beranda dan bukan
+     * endpoint untuk mengambil halaman katalog per kategori.
+     */
     suspend fun home(section: String, page: Int = 0, type: String? = null): PagedResult<Anime> {
-        val day = when (java.time.LocalDate.now().dayOfWeek) {
-            java.time.DayOfWeek.MONDAY -> "SENIN"
-            java.time.DayOfWeek.TUESDAY -> "SELASA"
-            java.time.DayOfWeek.WEDNESDAY -> "RABU"
-            java.time.DayOfWeek.THURSDAY -> "KAMIS"
-            java.time.DayOfWeek.FRIDAY -> "JUMAT"
-            java.time.DayOfWeek.SATURDAY -> "SABTU"
-            java.time.DayOfWeek.SUNDAY -> "MINGGU"
+        require(section.matches(Regex("[a-z_]+"))) { "Kategori beranda AnimeX tidak valid." }
+        val params = buildMap {
+            put("limit", "30")
+            if (page > 0) put("page", page.toString())
+            // Endpoint resmi home/{section} tidak memakai parameter type.
         }
-        val root = get("3/2/home/list", buildMap {
-            put("page", page.toString())
-            put("limit", "24")
-            put("day", day)
-            if (!type.isNullOrBlank()) put("type", type)
-        })
-        val data = root.obj("data") ?: root
-        val rows = data.array(section) ?: root.array(section)
-            ?: data.obj("data")?.array(section)
-        val items = rows?.mapNotNull { (it as? JsonObject)?.toAnime() }.orEmpty()
-        val pagination = data.obj("pagination") ?: root.obj("pagination")
-        val hasNext = pagination?.bool("has_next_page")
-            ?: pagination?.bool("hasNextPage")
-            ?: (items.size >= 24)
-        return PagedResult(items.distinctBy { it.sourceId ?: it.malId.toString() }, hasNext)
+        return requestList("3/2/home/$section", params)
     }
 
     suspend fun popular(page: Int = 0): PagedResult<Anime> =
