@@ -2,8 +2,11 @@ package com.kairoplay.app.ui.main
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,12 +78,21 @@ fun GlassBottomBar(
                 animationSpec = tween(180),
                 label = "navPill",
             )
+            val interactionSource = remember { MutableInteractionSource() }
+            val pillHorizontalPadding by androidx.compose.animation.core.animateDpAsState(
+                targetValue = if (active) 13.dp else 9.dp,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
+                label = "navPillWidth",
+            )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .height(60.dp)
                     .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
+                        interactionSource = interactionSource,
                         indication = null,
                         role = Role.Tab,
                         onClick = { onSelect(tab) },
@@ -92,7 +105,8 @@ fun GlassBottomBar(
                     modifier = Modifier
                         .clip(RoundedCornerShape(22.dp))
                         .background(pill)
-                        .padding(horizontal = if (active) 17.dp else 12.dp, vertical = 7.dp),
+                        .indication(interactionSource, rememberRipple(bounded = true))
+                        .padding(horizontal = pillHorizontalPadding, vertical = 7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (tab == MainTab.TIMELINE) {
