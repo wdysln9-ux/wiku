@@ -40,7 +40,7 @@ class SocialRepository(
         val profile = Profile(
             id = userId,
             username = username,
-            avatarUrl = api.imageUrl(row.text("image", "avatar", "avatar_url")),
+            avatarUrl = api.imageUrl(row.text("pokemon", "user_pokemon", "image", "avatar", "avatar_url", "image_url")),
         )
         val id = row.text("id", "id_movie_discussion", "id_comment_replay")?.toLongOrNull() ?: 0L
         return Comment(
@@ -51,7 +51,7 @@ class SocialRepository(
             episode = 0,
             parentId = parentId,
             body = row.text("text", "message", "content") ?: "",
-            createdAt = row.text("created_at", "time_iso", "time", "key_time") ?: "",
+            createdAt = row.text("time_iso", "time_updated", "created_at", "key_time", "time") ?: "",
             profiles = profile,
         )
     }
@@ -141,14 +141,14 @@ class SocialRepository(
         val profile = Profile(
             id = row.text("user_id", "id_user") ?: "",
             username = row.text("username", "user_name") ?: "Pengguna AnimeX",
-            avatarUrl = row.text("image", "avatar", "avatar_url"),
+            avatarUrl = api.imageUrl(row.text("pokemon", "user_pokemon", "image", "avatar", "avatar_url", "image_url")),
         )
         return ChatMessage(
             id = row.text("id", "id_chat")?.toLongOrNull() ?: 0L,
             room = "global",
             userId = profile.id,
             body = row.text("text", "message", "content") ?: "",
-            createdAt = row.text("created_at", "time", "key_time") ?: "",
+            createdAt = row.text("time_iso", "time_updated", "created_at", "key_time", "time") ?: "",
             profiles = profile,
         )
     }
