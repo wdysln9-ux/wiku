@@ -38,6 +38,9 @@ class HomeViewModel(
     val showCarouselIndicators: StateFlow<Boolean> = settings.showCarouselIndicators
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    val posterGradientStart: StateFlow<Float> = settings.posterGradientStart
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.80f)
+
     val stats: StateFlow<ProfileStats> = profile.stats
         .stateIn(
             viewModelScope,
