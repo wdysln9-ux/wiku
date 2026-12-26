@@ -33,7 +33,7 @@ import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.util.formatCompact
 
 /** Kartu grid dibuat mendekati rasio poster pada referensi Wibuku lama. */
-const val PosterAspect = 0.92f
+const val PosterAspect = 0.90f
 
 @Composable
 fun AnimeCard(
@@ -121,7 +121,7 @@ fun AnimeCard(
 fun NewBadge(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp))
+            .clip(RoundedCornerShape(bottomEnd = 12.dp))
             .background(Color(0xFF2196F3))
             .padding(horizontal = 13.dp, vertical = 6.dp),
     ) {
@@ -156,6 +156,25 @@ fun MiniScore(score: String, modifier: Modifier = Modifier) {
             color = Color.White,
             fontSize = 12.sp,
             lineHeight = 14.sp,
+        )
+    }
+}
+
+
+/** Tag kecil khusus layar riwayat; tidak dipakai pada kartu katalog anime. */
+@Composable
+fun GlassTag(text: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(0x99000000))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = text,
+            color = Color.White,
+            fontSize = 11.sp,
+            maxLines = 1,
         )
     }
 }
