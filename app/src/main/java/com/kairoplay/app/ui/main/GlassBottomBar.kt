@@ -44,7 +44,7 @@ enum class MainTab(val label: String, val icon: ImageVector) {
 }
 
 /** Area navigasi datar yang menempel di bawah konten, di atas tombol navigasi sistem. */
-val BottomBarHeight = 68.dp
+val BottomBarHeight = 64.dp
 
 @Composable
 fun GlassBottomBar(
@@ -74,7 +74,7 @@ fun GlassBottomBar(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(58.dp)
+                    .height(56.dp)
                     .kairoClickable(role = Role.Tab, onClick = { onSelect(tab) })
                     .padding(horizontal = 3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -84,7 +84,7 @@ fun GlassBottomBar(
                     modifier = Modifier
                         .clip(RoundedCornerShape(22.dp))
                         .background(pill)
-                        .padding(horizontal = if (active) 17.dp else 12.dp, vertical = 5.dp),
+                        .padding(horizontal = if (active) 17.dp else 12.dp, vertical = 7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (tab == MainTab.TIMELINE) {
@@ -103,7 +103,7 @@ fun GlassBottomBar(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
                             tint = Color.White,
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(25.dp),
                         )
                     }
                 }
