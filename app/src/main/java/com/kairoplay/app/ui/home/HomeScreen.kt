@@ -91,7 +91,7 @@ import kotlinx.coroutines.delay
 
 private const val COLUMNS = 3
 private const val RECENT_STEP = 12
-private const val COMPLETED_COUNT = 12
+private const val COMPLETED_COUNT = 33
 private const val GENRE_ROW_COUNT = 10
 private const val BANNER_COUNT = 5
 private const val BANNER_AUTOPLAY_MS = 5_000L
@@ -137,6 +137,8 @@ fun HomeContent(
     val searching = trimmed.length >= 2
 
     var recentVisible by rememberSaveable { mutableIntStateOf(RECENT_STEP) }
+    val visibleGenreChips = remember { Genres.all.shuffled().take(3) }
+    val visibleGenreSections = remember { Genres.homeSections.shuffled().take(3) }
 
     // Strip chat Global: ambil pesan terbaru tiap 30 detik selama Beranda terlihat.
     PollWhileStarted(intervalMs = 30_000L, key = socialState.configured) { social.refreshLatest() }
@@ -161,30 +163,26 @@ fun HomeContent(
             }
         }
 
-        // Kolom cari menempel di atas saat daftar digulir.
-        stickyHeader(key = "search") {
+        if (searching) {
+        item(key = "search") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(KairoColors.BgTop)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    GlassTextField(
-                        value = query,
-                        onValueChange = catalog::onQueryChange,
-                        placeholder = "Cari Anime Di Sini",
-                        leadingIcon = KairoIcons.Search,
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Search,
-                        height = 52.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-
-                }
+                GlassTextField(
+                    value = query,
+                    onValueChange = catalog::onQueryChange,
+                    placeholder = "Cari Anime Di Sini",
+                    leadingIcon = KairoIcons.Search,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Search,
+                    height = 56.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                    flatStyle = true,
+                )
             }
         }
 
-        if (searching) {
             item(key = "search-filters") {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -258,6 +256,32 @@ fun HomeContent(
             )
         }
 
+        item(key = "search") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                GlassTextField(
+                    value = query,
+                    onValueChange = catalog::onQueryChange,
+                    placeholder = "Cari Anime Di Sini",
+                    leadingIcon = KairoIcons.Search,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Search,
+                    height = 56.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                    flatStyle = true,
+                )
+            }
+        }
+
+        // ---------- Strip chat Global ----------
+        if (socialState.configured) {
+            item(key = "global-strip") {
+                GlobalChatStrip(message = socialState.latestMessage, onClick = onOpenChat)
+            }
+        }
+
         // ---------- Terakhir Ditonton ----------
         if (history.isNotEmpty()) {
             item(key = "continue-header") {
@@ -276,13 +300,6 @@ fun HomeContent(
                     onOpen = { onOpenAnime(it.anime.malId) },
                     onResume = onResume,
                 )
-            }
-        }
-
-        // ---------- Strip chat Global ----------
-        if (socialState.configured) {
-            item(key = "global-strip") {
-                GlobalChatStrip(message = socialState.latestMessage, onClick = onOpenChat)
             }
         }
 
@@ -321,15 +338,16 @@ fun HomeContent(
                             modifier = Modifier.size(28.dp),
                         )
                     } else {
-                        GlassButton(
+                        Text(
                             text = if (recent.appendError != null) "Gagal memuat — coba lagi" else "Show More",
-                            icon = if (recent.appendError != null) KairoIcons.Retry else KairoIcons.ExpandMore,
-                            primary = false,
-                            height = 44.dp,
-                            onClick = {
-                                recentVisible += RECENT_STEP
-                                if (recentVisible >= recent.items.size) viewModel.loadRecent(append = true)
-                            },
+                            color = KairoColors.TextSecondary,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .kairoClickable(onClick = {
+                                    recentVisible += RECENT_STEP
+                                    if (recentVisible >= recent.items.size) viewModel.loadRecent(append = true)
+                                })
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
                         )
                     }
                 }
@@ -346,7 +364,7 @@ fun HomeContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Genres.all.forEach { spec ->
+                visibleGenreChips.forEach { spec ->
                     GenreChip(label = spec.label, onClick = { onOpenList(ListKind.GENRE, spec.label) })
                 }
             }
@@ -389,7 +407,7 @@ fun HomeContent(
         )
 
         // ---------- Bagian per genre (dimuat saat digulir ke sini) ----------
-        Genres.homeSections.forEach { spec ->
+        visibleGenreSections.forEach { spec ->
             item(key = "genre-header-${spec.label}") {
                 LaunchedEffect(spec.label) { viewModel.ensureGenre(spec) }
                 SectionHeader(
@@ -424,62 +442,34 @@ private fun ProfileCard(
     onOpenProfile: () -> Unit,
     onOpenNotifications: () -> Unit,
 ) {
-    GlassSurface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 4.dp)
-            .kairoGlow(color = KairoColors.IceCyan, shape = RoundedCornerShape(24.dp), alpha = 0.2f, spread = 10.dp),
-        shape = RoundedCornerShape(24.dp),
-        tintAlpha = 0.06f,
-        borderAlpha = 0.45f,
-        shadowElevation = 10.dp,
-        onClick = onOpenProfile,
+            .padding(top = 12.dp, bottom = 8.dp)
+            .kairoClickable(onClick = onOpenProfile),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                UserAvatar(name = displayName, avatarUrl = avatarUrl, size = 58.dp)
-                Spacer(Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = displayName,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = KairoColors.TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text("Akun AnimeX", style = MaterialTheme.typography.bodySmall, color = KairoColors.TextSecondary)
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(KairoColors.SurfaceHigh)
-                        .kairoClickable(onClick = onOpenNotifications),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = KairoIcons.Bell,
-                        contentDescription = "Subscribed dan notifikasi",
-                        tint = KairoColors.TextPrimary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                HomeStat(stats.completedEpisodes.toString(), "episode selesai")
-                HomeStat(stats.watchedTitles.toString(), "anime ditonton")
-                HomeStat(stats.watchlistCount.toString(), "watchlist")
-            }
+        UserAvatar(name = displayName, avatarUrl = avatarUrl, size = 48.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = displayName,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = KairoColors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text("Akun AnimeX", style = MaterialTheme.typography.bodySmall, color = KairoColors.TextSecondary)
         }
-    }
-}
-
-@Composable
-private fun HomeStat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = KairoColors.TextPrimary)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = KairoColors.TextTertiary)
+        Icon(
+            imageVector = KairoIcons.Bell,
+            contentDescription = "Subscribed dan notifikasi",
+            tint = KairoColors.TextSecondary,
+            modifier = Modifier
+                .size(26.dp)
+                .kairoClickable(onClick = onOpenNotifications),
+        )
     }
 }
 
@@ -496,19 +486,19 @@ private fun GlobalChatStrip(message: ChatMessage?, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(top = 18.dp),
+            .padding(top = 10.dp),
         shape = RoundedCornerShape(22.dp),
         onClick = onClick,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFF1B2B45))
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -605,35 +595,18 @@ private fun BannerCarousel(
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 HorizontalPager(
                     state = pager,
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    pageSpacing = 12.dp,
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                    pageSpacing = 0.dp,
                 ) { page ->
                     val (rank, anime) = slides[page]
                     BannerSlide(rank = rank, anime = anime, onClick = { onOpenAnime(anime.malId) })
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    repeat(slides.size) { index ->
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 5.dp)
-                                .size(9.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (index == pager.currentPage) KairoColors.Blue else Color.White.copy(alpha = 0.25f),
-                                ),
-                        )
-                    }
                 }
             }
         }
     }
 }
 
-private const val BannerAspect = 2.1f
+private const val BannerAspect = 1.95f
 
 @Composable
 private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
@@ -861,16 +834,16 @@ private fun PosterSkeletonRow() {
 private fun GenreChip(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(KairoColors.Surface)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF171A1F))
+            .border(1.dp, Color(0xFF202736), RoundedCornerShape(22.dp))
             .kairoClickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             color = KairoColors.TextPrimary,
             maxLines = 1,
         )
