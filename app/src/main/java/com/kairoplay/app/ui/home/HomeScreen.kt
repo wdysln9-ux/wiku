@@ -124,6 +124,7 @@ fun HomeContent(
     val socialState by social.state.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
+    val posterGradientStart by viewModel.posterGradientStart.collectAsStateWithLifecycle()
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val banner by viewModel.banner.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
@@ -218,6 +219,7 @@ fun HomeContent(
                 historyIds = historyIds,
                 onOpenAnime = onOpenAnime,
                 onRetry = catalog::retrySearch,
+                gradientStart = posterGradientStart,
                 emptyText = "Tidak ada anime untuk “$trimmed”. Coba kata kunci atau filter lain.",
             )
             if (search.items.isNotEmpty() && (search.hasNext || search.appending || search.appendError != null)) {
@@ -325,6 +327,7 @@ fun HomeContent(
             historyIds = historyIds,
             onOpenAnime = onOpenAnime,
             onRetry = { viewModel.loadRecent(append = false) },
+            gradientStart = posterGradientStart,
         )
         val canShowMore = recent.items.size > recentVisible || (recent.hasNext && recent.items.isNotEmpty())
         if (canShowMore || recent.appending || recent.appendError != null) {
@@ -428,6 +431,7 @@ fun HomeContent(
                     historyIds = historyIds,
                     onOpenAnime = onOpenAnime,
                     onRetry = { viewModel.loadGenre(spec) },
+                    gradientStart = posterGradientStart,
                 )
             }
         }
@@ -708,6 +712,7 @@ private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
 @Composable
 private fun GenreRow(
     state: PagedState,
+    gradientStart: Float,
     watchlistIds: Set<Int>,
     historyIds: Set<Int>,
     onOpenAnime: (Int) -> Unit,
@@ -743,6 +748,7 @@ private fun GenreRow(
                     hasHistory = anime.malId in historyIds,
                     onClick = { onOpenAnime(anime.malId) },
                     modifier = Modifier.width(GenreCardWidth),
+                    gradientStart = gradientStart,
                 )
             }
         }
@@ -763,6 +769,7 @@ private fun LazyListScope.posterSection(
     historyIds: Set<Int>,
     onOpenAnime: (Int) -> Unit,
     onRetry: () -> Unit,
+    gradientStart: Float = 0.80f,
     emptyText: String = "Belum ada anime di bagian ini.",
 ) {
     val error = state.error
@@ -794,6 +801,7 @@ private fun LazyListScope.posterSection(
                     watchlistIds = watchlistIds,
                     historyIds = historyIds,
                     onOpenAnime = onOpenAnime,
+                    gradientStart = gradientStart,
                 )
             }
         }
@@ -803,6 +811,7 @@ private fun LazyListScope.posterSection(
 @Composable
 private fun PosterRow(
     row: List<Anime>,
+    gradientStart: Float,
     watchlistIds: Set<Int>,
     historyIds: Set<Int>,
     onOpenAnime: (Int) -> Unit,
@@ -821,6 +830,7 @@ private fun PosterRow(
                 hasHistory = anime.malId in historyIds,
                 onClick = { onOpenAnime(anime.malId) },
                 modifier = Modifier.weight(1f),
+                gradientStart = gradientStart,
             )
         }
         repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
