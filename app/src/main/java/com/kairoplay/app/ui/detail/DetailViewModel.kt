@@ -92,7 +92,7 @@ class DetailViewModel(
     /** Untuk anime yang masih tayang / jumlah episode belum diketahui: tanya Jikan episode yang sudah tayang. */
     private suspend fun refineEpisodeCount(anime: Anime) {
         if (!needsEpisodeLookup(anime)) return
-        val aired = animeRepository.airedEpisodeCount(anime.sourceId ?: anime.malId.toString()).getOrDefault(0)
+        val aired = animeRepository.airedEpisodeCount(anime.malId).getOrDefault(0)
         val count = when {
             aired <= 0 -> baseEpisodeCount(anime)
             anime.isAiring -> aired
