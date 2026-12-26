@@ -185,15 +185,10 @@ private fun Header(
 ) {
     // Kartu Liquid Glass dengan glow tipis, biar header Jadwal senada dengan layar lain
     // (permintaan: "dibikin lebih bagus, tapi tetap simpel").
-    GlassSurface(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = SidePadding, vertical = 8.dp)
-            .kairoGlow(color = KairoColors.IceCyan, shape = RoundedCornerShape(24.dp), alpha = 0.16f, spread = 8.dp),
-        shape = RoundedCornerShape(24.dp),
-        tintAlpha = 0.06f,
-        borderAlpha = 0.4f,
-        shadowElevation = 8.dp,
+            .padding(horizontal = SidePadding, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
