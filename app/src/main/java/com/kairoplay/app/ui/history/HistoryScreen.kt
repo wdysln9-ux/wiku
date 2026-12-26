@@ -2,6 +2,7 @@ package com.kairoplay.app.ui.history
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import com.kairoplay.app.ui.theme.kairoClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,15 +27,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,6 +73,8 @@ import com.kairoplay.app.util.epochMsToDate
 import com.kairoplay.app.util.epochMsToDayMonth
 import com.kairoplay.app.util.formatTime
 import com.kairoplay.app.util.groupLabel
+import android.widget.Toast
+import kotlinx.coroutines.launch
 
 /**
  * Riwayat sebagai layar tersendiri (dibuka dari tautan "Lihat History" di Home atau dari Profil),
@@ -137,6 +146,43 @@ fun HistoryContent(
     var mode by rememberSaveable { mutableIntStateOf(SINGLE) }
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(emptySet<String>()) }
+    var showBackupMenu by remember { mutableStateOf(false) }
+    var pendingBackup by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                    writer.write(pendingBackup ?: error("Data backup tidak tersedia"))
+                } ?: error("Tidak dapat membuka file tujuan")
+            }.onSuccess {
+                Toast.makeText(context, "Backup seluruh riwayat berhasil diekspor", Toast.LENGTH_LONG).show()
+            }.onFailure {
+                Toast.makeText(context, "Gagal mengekspor: ${it.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+        pendingBackup = null
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("Tidak dapat membaca file backup")
+                    viewModel.importBackup(json)
+                }.onSuccess {
+                    Toast.makeText(context, "Seluruh riwayat berhasil dipulihkan", Toast.LENGTH_LONG).show()
+                }.onFailure {
+                    Toast.makeText(context, "Gagal mengimpor: ${it.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     // Pindah mode atau keluar dari mode pilih -> kosongkan pilihan.
     LaunchedEffect(mode, selecting) { selected = emptySet() }
@@ -188,6 +234,7 @@ fun HistoryContent(
                             item(key = "hero") {
                                 HeroCard(
                                     item = hero,
+                                    onLongClick = { showBackupMenu = true },
                                     onClick = {
                                         onPlayEpisode(
                                             hero.anime.malId,
@@ -214,12 +261,43 @@ fun HistoryContent(
                                         }
                                     },
                                     onPosterClick = { onOpenAnime(row.malId) },
+                                    onLongClick = { showBackupMenu = true },
                                 )
                             }
                         }
                     }
                 }
             }
+        }
+
+        DropdownMenu(
+            expanded = showBackupMenu,
+            onDismissRequest = { showBackupMenu = false },
+            modifier = Modifier.align(Alignment.TopEnd),
+        ) {
+            DropdownMenuItem(
+                text = { Text("Ekspor seluruh riwayat") },
+                onClick = {
+                    showBackupMenu = false
+                    scope.launch {
+                        runCatching { viewModel.exportBackup() }
+                            .onSuccess { backup ->
+                                pendingBackup = backup
+                                exportLauncher.launch("wiku-riwayat-${System.currentTimeMillis()}.json")
+                            }
+                            .onFailure {
+                                Toast.makeText(context, "Gagal menyiapkan backup: ${it.message}", Toast.LENGTH_LONG).show()
+                            }
+                    }
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("Impor riwayat") },
+                onClick = {
+                    showBackupMenu = false
+                    importLauncher.launch(arrayOf("application/json", "text/*"))
+                },
+            )
         }
 
         if (selecting) {
@@ -322,7 +400,7 @@ private fun HistoryHeader(
 }
 
 @Composable
-private fun HeroCard(item: HistoryItem, onClick: () -> Unit) {
+private fun HeroCard(item: HistoryItem, onClick: () -> Unit, onLongClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     Box(
         modifier = Modifier
@@ -330,7 +408,7 @@ private fun HeroCard(item: HistoryItem, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(190.dp)
             .clip(shape)
-            .kairoClickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         PosterImage(
             url = item.anime.imageUrl,
@@ -429,11 +507,12 @@ private fun HistoryRow(
     checked: Boolean,
     onClick: () -> Unit,
     onPosterClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .kairoClickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
