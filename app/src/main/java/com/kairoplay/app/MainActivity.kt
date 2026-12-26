@@ -46,7 +46,8 @@ class MainActivity : ComponentActivity() {
         val settings = (application as KairoPlayApp).container.settings
         setContent {
             val animations by settings.animationsEnabled.collectAsState(initial = true)
-            KairoPlayTheme {
+            val fontFamilyChoice by settings.fontFamilyChoice.collectAsState(initial = "sans_serif_fallback")
+            KairoPlayTheme(fontFamilyChoice = fontFamilyChoice) {
                 CompositionLocalProvider(LocalAnimationsEnabled provides animations) {
                     KairoNavHost(
                         openMalId = pendingMalId.value,
