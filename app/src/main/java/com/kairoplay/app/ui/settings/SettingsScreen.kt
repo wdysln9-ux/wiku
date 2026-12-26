@@ -66,6 +66,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
 
 private val QualityChoices = listOf(0 to "Otomatis", 480 to "480p", 720 to "720p", 1080 to "1080p")
+private val FontChoices = listOf(
+    "san_francisco" to "San Francisco (Apple)",
+    "blink_mac" to "BlinkMacSystemFont",
+    "segoe_ui" to "Segoe UI",
+    "roboto" to "Roboto",
+    "sans_serif_fallback" to "Sans-serif (fallback)",
+    "sans_serif" to "Sans Serif",
+)
 
 /** Pengaturan: mode aplikasi, pengaturan aplikasi, akun, tentang aplikasi, serta konfigurasi lanjutan. */
 @Composable
@@ -76,6 +84,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val template by viewModel.streamTemplate.collectAsStateWithLifecycle()
+    val fontFamilyChoice by viewModel.fontFamilyChoice.collectAsStateWithLifecycle()
     val autoNext by viewModel.autoPlayNext.collectAsStateWithLifecycle()
     val animations by viewModel.animationsEnabled.collectAsStateWithLifecycle()
     val maxHeight by viewModel.maxVideoHeight.collectAsStateWithLifecycle()
@@ -174,6 +183,37 @@ fun SettingsScreen(
                         description = "Sembunyikan indikator titik di bawah carousel.",
                         checked = showCarouselIndicators,
                         onCheckedChange = viewModel::setShowCarouselIndicators,
+                    )
+                }
+
+                SettingsCard(title = "Tampilan Teks") {
+                    Text(
+                        text = "Pilih keluarga font untuk tampilan aplikasi.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = KairoColors.TextSecondary,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FontChoices.chunked(2).forEach { choices ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                choices.forEach { (value, label) ->
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        FlatChip(
+                                            label = label,
+                                            selected = fontFamilyChoice == value,
+                                            onClick = { viewModel.setFontFamilyChoice(value) },
+                                        )
+                                    }
+                                }
+                                if (choices.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Font yang tidak tersedia di perangkat akan digantikan oleh font sistem yang paling mendekati.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = KairoColors.TextTertiary,
                     )
                 }
 
