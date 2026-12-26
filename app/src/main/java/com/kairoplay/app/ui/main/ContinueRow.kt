@@ -25,9 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kairoplay.app.data.model.HistoryItem
 import com.kairoplay.app.ui.components.GlassTag
 import com.kairoplay.app.ui.components.PosterImage
@@ -125,9 +130,19 @@ private fun ContinueThumb(item: HistoryItem, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = item.anime.title,
-            style = MaterialTheme.typography.labelLarge,
-            color = KairoColors.TextSecondary,
+            text = buildAnnotatedString {
+                val title = item.anime.title
+                val firstWordEnd = title.indexOfFirst { it.isWhitespace() }
+                    .let { if (it == -1) title.length else it }
+                withStyle(SpanStyle(fontWeight = FontWeight(500))) {
+                    append(title.substring(0, firstWordEnd))
+                }
+                append(title.substring(firstWordEnd))
+            },
+            color = Color(0xFFF5F5F5),
+            fontSize = 14.sp,
+            lineHeight = 17.sp,
+            fontWeight = FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
