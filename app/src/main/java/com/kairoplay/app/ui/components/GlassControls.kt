@@ -248,6 +248,7 @@ fun GlassTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     onImeAction: () -> Unit = {},
     height: Dp = 52.dp,
+    flatStyle: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
     GlassSurface(
@@ -255,8 +256,10 @@ fun GlassTextField(
             .fillMaxWidth()
             .height(height),
         shape = RoundedCornerShape(height / 2),
-        tintAlpha = 0.07f,
-        borderAlpha = 0.35f,
+        tint = if (flatStyle) Color(0xFF222224) else KairoColors.GlassTint,
+        tintAlpha = if (flatStyle) 1f else 0.07f,
+        fillBrush = if (flatStyle) Brush.linearGradient(listOf(Color(0xFF222224), Color(0xFF222224))) else null,
+        borderAlpha = if (flatStyle) 0f else 0.35f,
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
@@ -279,7 +282,7 @@ fun GlassTextField(
                     Text(
                         text = placeholder,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = KairoColors.TextTertiary,
+                        color = if (flatStyle) Color(0xFFCECED0) else KairoColors.TextTertiary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -288,7 +291,7 @@ fun GlassTextField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = KairoColors.TextPrimary),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = if (flatStyle) Color(0xFFCECED0) else KairoColors.TextPrimary),
                     cursorBrush = SolidColor(KairoColors.IceCyan),
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
                     keyboardActions = KeyboardActions(
