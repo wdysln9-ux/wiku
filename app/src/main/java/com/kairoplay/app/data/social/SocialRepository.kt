@@ -148,7 +148,7 @@ class SocialRepository(
         val profile = Profile(
             id = row.text("user_id", "id_user") ?: "",
             username = row.text("username", "user_name") ?: "Pengguna AnimeX",
-            avatarUrl = api.imageUrl(row.text("pokemon", "user_pokemon", "image", "avatar", "avatar_url", "image_url")),
+            avatarUrl = avatar(row),
         )
         return ChatMessage(
             id = row.text("id", "id_chat")?.toLongOrNull() ?: 0L,
