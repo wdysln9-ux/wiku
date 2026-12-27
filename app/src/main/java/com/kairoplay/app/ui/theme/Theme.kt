@@ -25,10 +25,10 @@ private val KairoDarkColors = darkColorScheme(
 )
 
 @Composable
-fun KairoPlayTheme(fontFamilyChoice: String = "sans_serif_fallback", content: @Composable () -> Unit) {
+fun KairoPlayTheme(customFontPath: String? = null, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = KairoDarkColors,
-        typography = kairoTypography(fontFamilyFromChoice(fontFamilyChoice)),
+        typography = kairoTypography(kairoFontFamily(customFontPath)),
     ) {
         // Tanpa Surface di akar, warna konten bawaan Text adalah hitam; paksa terang.
         CompositionLocalProvider(LocalContentColor provides KairoColors.TextPrimary) {
