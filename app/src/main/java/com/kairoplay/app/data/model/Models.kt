@@ -17,6 +17,7 @@ data class CastMember(
 data class Anime(
     val malId: Int,
     val title: String,
+    val englishTitle: String? = null,
     val imageUrl: String? = null,
     val type: String? = null,
     val episodes: Int? = null,
