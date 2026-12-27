@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +77,7 @@ import com.kairoplay.app.ui.components.ScoreBadge
 import com.kairoplay.app.ui.components.ShimmerBox
 import com.kairoplay.app.ui.components.StateMessage
 import com.kairoplay.app.ui.theme.KairoColors
+import com.kairoplay.app.ui.theme.kairoClickable
 import com.kairoplay.app.ui.theme.KairoIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
@@ -166,6 +168,8 @@ fun DetailScreen(
                         }
                         DetailBody(
                             anime = anime,
+                            subscribed = subscribed,
+                            onToggleSubscribe = onToggleSubscribe,
                             episodeCount = ui.episodeCount,
                             episodesLoading = ui.episodesLoading,
                             history = history,
@@ -221,19 +225,6 @@ fun DetailScreen(
                 if (anime != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         // Film dan anime yang sudah tamat tidak akan punya episode baru.
-                        if (!anime.isMovie && anime.statusShort != "Tamat") {
-                            GlassIconButton(
-                                icon = if (subscribed) KairoIcons.BellActive else KairoIcons.Bell,
-                                contentDescription = if (subscribed) {
-                                    "Berhenti subscribe notifikasi episode baru"
-                                } else {
-                                    "Subscribe notifikasi episode baru"
-                                },
-                                onClick = onToggleSubscribe,
-                                blur = true,
-                                active = subscribed,
-                            )
-                        }
                         GlassIconButton(
                             icon = if (inWatchlist) KairoIcons.Watchlist else KairoIcons.WatchlistOutline,
                             contentDescription = if (inWatchlist) "Hapus dari Watchlist" else "Tambah ke Watchlist",
@@ -251,6 +242,8 @@ fun DetailScreen(
 @Composable
 private fun DetailBody(
     anime: Anime,
+    subscribed: Boolean,
+    onToggleSubscribe: () -> Unit,
     episodeCount: Int,
     episodesLoading: Boolean,
     history: HistoryItem?,
@@ -284,6 +277,7 @@ private fun DetailBody(
         (rangeStart..rangeEnd).chunked(EPISODE_COLUMNS)
     }
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    var episodeLayout by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -307,15 +301,28 @@ private fun DetailBody(
         }
 
         item(key = "action") {
-            GlassButton(
-                text = actionLabel,
-                onClick = { onPlayEpisode(continueEpisode) },
-                icon = KairoIcons.Play,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 20.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                GlassButton(
+                    text = actionLabel,
+                    onClick = { onPlayEpisode(continueEpisode) },
+                    icon = KairoIcons.Play,
+                    modifier = Modifier.weight(1.4f),
+                    height = 52.dp,
+                )
+                if (!anime.isMovie && anime.statusShort != "Tamat") {
+                    GlassButton(
+                        text = if (subscribed) "Subscribed" else "Subscribe",
+                        onClick = onToggleSubscribe,
+                        icon = if (subscribed) KairoIcons.BellActive else KairoIcons.Bell,
+                        primary = false,
+                        modifier = Modifier.weight(1f),
+                        height = 52.dp,
+                    )
+                }
+            }
         }
 
         anime.trailerUrl?.let { trailer ->
@@ -346,7 +353,17 @@ private fun DetailBody(
         }
 
         item(key = "episodes-header") {
-            EpisodesHeader(episodeCount = episodeCount, loading = episodesLoading, movie = anime.isMovie)
+            Column {
+                EpisodesHeader(episodeCount = episodeCount, loading = episodesLoading, movie = anime.isMovie)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    GlassChip(label = "Daftar", selected = !episodeLayout, onClick = { episodeLayout = false })
+                    Spacer(Modifier.width(8.dp))
+                    GlassChip(label = "Grid", selected = episodeLayout, onClick = { episodeLayout = true })
+                }
+            }
         }
 
         if (episodesLoading) {
@@ -388,26 +405,21 @@ private fun DetailBody(
                     }
                 }
             }
-            items(items = episodeRows, key = { it.first() }) { row ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    row.forEach { number ->
-                        EpisodeButton(
-                            number = number,
-                            progress = progress[number],
-                            isCurrent = number == continueEpisode,
-                            onClick = { onPlayEpisode(number) },
-                            modifier = Modifier.weight(1f),
-                        )
+            if (episodeLayout) {
+                items(items = episodeRows, key = { it.first() }) { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        row.forEach { number ->
+                            EpisodeButton(number, progress[number], number == continueEpisode, { onPlayEpisode(number) }, Modifier.weight(1f))
+                        }
+                        repeat(EPISODE_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
                     }
-                    repeat(EPISODE_COLUMNS - row.size) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
+                }
+            } else {
+                items(items = (rangeStart..rangeEnd).toList(), key = { "episode-list-$it" }) { number ->
+                    EpisodeListItem(anime, number, progress[number], number == continueEpisode) { onPlayEpisode(number) }
                 }
             }
         }
@@ -442,103 +454,82 @@ private fun resolveContinueEpisode(
 
 @Composable
 private fun Hero(anime: Anime) {
-    val posterShape = RoundedCornerShape(22.dp)
-    val edge = remember {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.6f),
-                Color.White.copy(alpha = 0.06f),
-                KairoColors.IceCyan.copy(alpha = 0.3f),
+    val heroImage = anime.bannerUrl?.takeIf { it.isNotBlank() } ?: anime.imageUrl
+    Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
+        PosterImage(url = heroImage, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(modifier = Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                0f to Color(0x33000000),
+                0.34f to Color(0x66000000),
+                0.68f to Color(0xCC080A10),
+                1f to KairoColors.BgTop,
             ),
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(400.dp),
-    ) {
-        // Latar: poster yang di-blur lalu dipudarkan ke warna latar aplikasi.
-        PosterImage(
-            url = anime.imageUrl,
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(22.dp),
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color(0x80090B10),
-                        0.55f to Color(0xB3090B10),
-                        1f to KairoColors.BgTop,
-                    ),
-                ),
-        )
-
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.Bottom,
+        ))
+        Column(
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            PosterImage(
-                url = anime.imageUrl,
-                contentDescription = anime.title,
-                modifier = Modifier
-                    .width(128.dp)
-                    .aspectRatio(0.68f)
-                    .shadow(
-                        elevation = 18.dp,
-                        shape = posterShape,
-                        ambientColor = KairoColors.IceCyan.copy(alpha = 0.5f),
-                        spotColor = Color.Black,
-                    )
-                    .clip(posterShape)
-                    .border(1.dp, edge, posterShape),
-                contentScale = ContentScale.Crop,
+            Text(text = anime.title, style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                anime.scoreLabel?.let { ScoreBadge(score = it) }
+                InfoPill(text = anime.type ?: "Anime")
+                anime.year?.let { InfoPill(text = it.toString()) }
+                InfoPill(text = anime.statusLabel)
+            }
+            if (anime.genres.isNotEmpty()) {
+                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    anime.genres.take(5).forEach { InfoPill(it) }
+                }
+            }
+            val meta = listOfNotNull(anime.studios.firstOrNull(), anime.episodeLabel, anime.duration?.substringBefore(" per")).joinToString("  •  ")
+            if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.82f), maxLines = 2)
+        }
+    }
+}
+
+@Composable
+private fun EpisodeListItem(
+    anime: Anime,
+    number: Int,
+    progress: EpisodeProgress?,
+    isCurrent: Boolean,
+    onClick: () -> Unit,
+) {
+    val done = progress?.completed == true
+    val shape = RoundedCornerShape(15.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp)
+            .clip(shape)
+            .background(if (isCurrent) KairoColors.IceCyan.copy(alpha = 0.13f) else Color.White.copy(alpha = 0.045f))
+            .border(1.dp, if (isCurrent) KairoColors.IceCyan.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.07f), shape)
+            .kairoClickable(onClick)
+            .padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(modifier = Modifier.width(112.dp).height(66.dp).clip(RoundedCornerShape(10.dp))) {
+            PosterImage(url = anime.imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                Text(number.toString(), style = MaterialTheme.typography.titleMedium, color = Color.White)
+            }
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Episode $number", style = MaterialTheme.typography.titleSmall, color = KairoColors.TextPrimary, maxLines = 1)
+            Text(
+                when { done -> "Selesai ditonton"; isCurrent -> "Lanjutkan menonton"; progress != null -> "Sudah dibuka"; else -> "Belum ditonton" },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (done || isCurrent) KairoColors.IceCyan else KairoColors.TextTertiary,
             )
-            Spacer(Modifier.width(16.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = anime.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = KairoColors.TextPrimary,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    anime.scoreLabel?.let { ScoreBadge(score = it) }
-                    InfoPill(text = anime.episodeLabel)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    InfoPill(text = anime.statusLabel)
-                }
-                val meta = listOfNotNull(
-                    anime.studios.firstOrNull(),
-                    anime.year?.toString(),
-                    anime.duration?.substringBefore(" per"),
-                ).joinToString(" • ")
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = KairoColors.TextSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+            if (progress != null && progress.durationMs > 0L) {
+                Box(modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth((progress.positionMs.toFloat() / progress.durationMs).coerceIn(0f, 1f))
+                            .height(3.dp).clip(CircleShape).background(KairoColors.IceCyan),
                     )
                 }
             }
         }
+        Text(if (done) "✓" else "›", style = MaterialTheme.typography.titleLarge, color = if (done) KairoColors.IceCyan else KairoColors.TextSecondary)
     }
 }
 
