@@ -38,6 +38,15 @@ class HomeViewModel(
     val showCarouselIndicators: StateFlow<Boolean> = settings.showCarouselIndicators
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    val showCarouselImageColor: StateFlow<Boolean> = settings.showCarouselImageColor
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    val carouselTitleShade: StateFlow<Float> = settings.carouselTitleShade
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.40f)
+
+    val carouselTitleShadeHeight: StateFlow<Float> = settings.carouselTitleShadeHeight
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.28f)
+
     val posterGradientStart: StateFlow<Float> = settings.posterGradientStart
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.80f)
 
