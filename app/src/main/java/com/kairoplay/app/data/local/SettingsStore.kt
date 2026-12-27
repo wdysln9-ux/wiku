@@ -56,6 +56,11 @@ class SettingsStore(context: Context) {
 
     suspend fun setPosterGradientStart(value: Float) { store.edit { it[KEY_POSTER_GRADIENT_START] = value.coerceIn(0f, 0.99f) } }
 
+    /** Tampilkan latar ImageColor dari anime carousel (default aktif). */
+    val showCarouselImageColor: Flow<Boolean> = prefs.map { it[KEY_SHOW_CAROUSEL_IMAGE_COLOR] ?: true }.distinctUntilChanged()
+
+    suspend fun setShowCarouselImageColor(value: Boolean) { store.edit { it[KEY_SHOW_CAROUSEL_IMAGE_COLOR] = value } }
+
     /** Tampilkan indikator titik carousel (default aktif). */
     val showCarouselIndicators: Flow<Boolean> = prefs.map { it[KEY_SHOW_CAROUSEL_INDICATORS] ?: true }.distinctUntilChanged()
 
@@ -100,6 +105,7 @@ class SettingsStore(context: Context) {
         val KEY_MAX_HEIGHT = intPreferencesKey("max_video_height")
         val KEY_SHOW_GLOBAL_CHAT = booleanPreferencesKey("show_global_chat")
         val KEY_SHOW_CAROUSEL_INDICATORS = booleanPreferencesKey("show_carousel_indicators")
+        val KEY_SHOW_CAROUSEL_IMAGE_COLOR = booleanPreferencesKey("show_carousel_image_color")
         val KEY_POSTER_GRADIENT_START = floatPreferencesKey("poster_gradient_start")
     }
 }
