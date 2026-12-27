@@ -1,6 +1,13 @@
 package com.kairoplay.app.ui.settings
 
 import android.widget.Toast
+import android.graphics.Typeface
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.File
+import java.io.FileOutputStream
 import coil.Coil
 import com.kairoplay.app.BuildConfig
 import com.kairoplay.app.ui.theme.kairoClickable
@@ -66,15 +73,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
 
 private val QualityChoices = listOf(0 to "Otomatis", 480 to "480p", 720 to "720p", 1080 to "1080p")
-private val FontChoices = listOf(
-    "san_francisco" to "San Francisco (Apple)",
-    "blink_mac" to "BlinkMacSystemFont",
-    "segoe_ui" to "Segoe UI",
-    "roboto" to "Roboto",
-    "sans_serif_fallback" to "Sans-serif (fallback)",
-    "sans_serif" to "Sans Serif",
-)
-
 /** Pengaturan: mode aplikasi, pengaturan aplikasi, akun, tentang aplikasi, serta konfigurasi lanjutan. */
 @Composable
 fun SettingsScreen(
@@ -84,7 +82,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val template by viewModel.streamTemplate.collectAsStateWithLifecycle()
-    val fontFamilyChoice by viewModel.fontFamilyChoice.collectAsStateWithLifecycle()
+    val customFontPath by viewModel.customFontPath.collectAsStateWithLifecycle()
     val autoNext by viewModel.autoPlayNext.collectAsStateWithLifecycle()
     val animations by viewModel.animationsEnabled.collectAsStateWithLifecycle()
     val maxHeight by viewModel.maxVideoHeight.collectAsStateWithLifecycle()
@@ -101,6 +99,29 @@ fun SettingsScreen(
     var showLegal by remember { mutableStateOf(false) }
     var showLogout by remember { mutableStateOf(false) }
     var cacheBytes by remember { mutableStateOf(-1L) }
+
+    val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                val displayName = context.contentResolver.query(
+                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }.orEmpty()
+                val extension = displayName.substringAfterLast('.', "").lowercase()
+                require(extension == "ttf" || extension == "otf") { "Pilih file font .ttf atau .otf." }
+                val fontsDir = File(context.filesDir, "fonts").apply { mkdirs() }
+                val destination = File(fontsDir, "custom-font.$extension")
+                context.contentResolver.openInputStream(uri).use { input ->
+                    requireNotNull(input) { "File font tidak bisa dibaca." }
+                    FileOutputStream(destination).use { output -> input.copyTo(output) }
+                }
+                Typeface.createFromFile(destination)
+                viewModel.setCustomFontPath(destination.absolutePath)
+                Toast.makeText(context, "Font berhasil diimpor.", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, it.message ?: "File font tidak valid.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         val loader = Coil.imageLoader(context)
@@ -211,33 +232,28 @@ fun SettingsScreen(
 
                 SettingsCard(title = "Tampilan Teks") {
                     Text(
-                        text = "Pilih keluarga font untuk tampilan aplikasi.",
+                        text = "Font original digunakan secara default. Kamu bisa mengimpor font sendiri dalam format TTF atau OTF.",
                         style = MaterialTheme.typography.bodySmall,
                         color = KairoColors.TextSecondary,
                     )
-                    Spacer(Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FontChoices.chunked(2).forEach { choices ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                choices.forEach { (value, label) ->
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        FlatChip(
-                                            label = label,
-                                            selected = fontFamilyChoice == value,
-                                            onClick = { viewModel.setFontFamilyChoice(value) },
-                                        )
-                                    }
-                                }
-                                if (choices.size == 1) Spacer(Modifier.weight(1f))
-                            }
-                        }
-                    }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Font yang tidak tersedia di perangkat akan digantikan oleh font sistem yang paling mendekati.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = KairoColors.TextTertiary,
+                        text = customFontPath?.substringAfterLast('/') ?: "Font original (default)",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = KairoColors.TextPrimary,
                     )
+                    TextButton(onClick = { fontPicker.launch(arrayOf("*/*")) }) {
+                        Text("Import font (.ttf / .otf)", color = KairoColors.IceCyan)
+                    }
+                    if (customFontPath != null) {
+                        TextButton(onClick = {
+                            File(customFontPath!!).delete()
+                            viewModel.setCustomFontPath(null)
+                            Toast.makeText(context, "Font dikembalikan ke bawaan.", Toast.LENGTH_SHORT).show()
+                        }) {
+                            Text("Gunakan font original", color = KairoColors.TextSecondary)
+                        }
+                    }
                 }
 
                 SettingsCard(title = "Pengaturan Player") {
