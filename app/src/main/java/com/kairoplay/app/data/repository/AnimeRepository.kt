@@ -148,6 +148,12 @@ class AnimeRepository(
         fallback = { jikan.animeFull(malId).data.toDomain() },
     )
 
+    /** Anime terkait yang direkomendasikan AniList. */
+    suspend fun recommendations(malId: Int): Result<List<Anime>> = sourced(
+        primary = { aniList.recommendations(malId) },
+        fallback = null,
+    )
+
     /**
      * Nomor episode tertinggi yang sudah tayang (0 jika belum diketahui).
      * Dipakai untuk anime yang masih tayang atau yang jumlah episodenya belum diketahui.
