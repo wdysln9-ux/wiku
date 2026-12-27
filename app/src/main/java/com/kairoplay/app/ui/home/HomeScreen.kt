@@ -336,7 +336,7 @@ fun HomeContent(
                     title = "Terakhir Ditonton",
                     actionLabel = "Lihat Lainnya",
                     onAction = onOpenHistory,
-                    topPadding = 22.dp,
+                    topPadding = if (socialState.configured && showGlobalChat) 22.dp else 12.dp,
                 )
             }
             item(key = "continue-row") {
