@@ -24,8 +24,8 @@ class SettingsViewModel(
         viewModelScope.launch { blocked.unblock(userId) }
     }
 
-    val fontFamilyChoice: StateFlow<String> = settings.fontFamilyChoice
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "sans_serif_fallback")
+    val customFontPath: StateFlow<String?> = settings.customFontPath
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val streamTemplate: StateFlow<String?> = settings.streamTemplate
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -56,8 +56,8 @@ class SettingsViewModel(
     val maxVideoHeight: StateFlow<Int> = settings.maxVideoHeight
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    fun setFontFamilyChoice(value: String) {
-        viewModelScope.launch { settings.setFontFamilyChoice(value) }
+    fun setCustomFontPath(value: String?) {
+        viewModelScope.launch { settings.setCustomFontPath(value) }
     }
 
     fun saveTemplate(value: String) {
