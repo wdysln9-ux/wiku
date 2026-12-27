@@ -96,6 +96,15 @@ internal object AniListQueries {
           }
         }
         """ + MEDIA_FIELDS)
+    val RECOMMENDATIONS: String = gql("""
+        query (§idMal: Int) {
+          Media(idMal: §idMal, type: ANIME) {
+            recommendations(sort: RATING_DESC, perPage: 8) {
+              nodes { mediaRecommendation { ...M } }
+            }
+          }
+        }
+        """ + MEDIA_FIELDS)
     val EPISODE_INFO: String = gql("""
         query (§idMal: Int) {
           Media(idMal: §idMal, type: ANIME) {
