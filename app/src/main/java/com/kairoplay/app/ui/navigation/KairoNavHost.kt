@@ -232,7 +232,6 @@ fun KairoNavHost(
                 AuthScreen(
                     onBack = { navController.popBackStack() },
                     onDone = { navController.popBackStack() },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 )
             }
 
@@ -259,7 +258,6 @@ fun KairoNavHost(
                             launchSingleTop = true
                         }
                     },
-                    onOpenAuth = { navController.navigate(Routes.AUTH) { launchSingleTop = true } },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 )
             }
