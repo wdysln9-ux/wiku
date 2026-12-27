@@ -26,6 +26,7 @@ data class DetailUiState(
     val anime: Anime? = null,
     val episodeCount: Int = 0,
     val episodesLoading: Boolean = false,
+    val relatedAnime: List<Anime> = emptyList(),
     val error: String? = null,
 )
 
@@ -79,6 +80,12 @@ class DetailViewModel(
                 episodeCount = baseEpisodeCount(anime),
                 episodesLoading = needsEpisodeLookup(anime),
             )
+            launch {
+                val related = animeRepository.recommendations(anime.malId).getOrDefault(emptyList())
+                _state.update { current ->
+                    if (current.anime?.malId == anime.malId) current.copy(relatedAnime = related) else current
+                }
+            }
             refineEpisodeCount(anime)
         }
     }
