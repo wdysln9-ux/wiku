@@ -100,6 +100,16 @@ class AniListSource(private val api: AniListApi) {
         return media.toDomain() ?: throw ApiException("Anime tidak bisa ditampilkan.")
     }
 
+    /** Rekomendasi anime terkait dari AniList, tanpa judul dewasa dan tanpa duplikasi. */
+    suspend fun recommendations(malId: Int): List<Anime> {
+        val envelope = run(AniListQueries.RECOMMENDATIONS, variables("idMal" to malId)).decode<AniMediaEnvelope>()
+        return envelope.media?.recommendations?.nodes.orEmpty()
+            .mapNotNull { it.mediaRecommendation?.toDomain() }
+            .filter { it.malId != malId }
+            .distinctBy { it.malId }
+            .take(8)
+    }
+
     /** Episode tertinggi yang sudah tayang (0 jika belum diketahui). */
     suspend fun airedEpisodes(malId: Int): Int {
         val envelope = run(AniListQueries.EPISODE_INFO, variables("idMal" to malId)).decode<AniMediaEnvelope>()
