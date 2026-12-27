@@ -39,6 +39,11 @@ class SettingsViewModel(
     val showGlobalChat: StateFlow<Boolean> = settings.showGlobalChat
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    val carouselTitleShade: StateFlow<Float> = settings.carouselTitleShade
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.40f)
+    val carouselTitleShadeHeight: StateFlow<Float> = settings.carouselTitleShadeHeight
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.28f)
+
     val showCarouselImageColor: StateFlow<Boolean> = settings.showCarouselImageColor
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
@@ -68,6 +73,9 @@ class SettingsViewModel(
     }
 
     fun setShowGlobalChat(value: Boolean) { viewModelScope.launch { settings.setShowGlobalChat(value) } }
+
+    fun setCarouselTitleShade(value: Float) { viewModelScope.launch { settings.setCarouselTitleShade(value) } }
+    fun setCarouselTitleShadeHeight(value: Float) { viewModelScope.launch { settings.setCarouselTitleShadeHeight(value) } }
 
     fun setShowCarouselImageColor(value: Boolean) { viewModelScope.launch { settings.setShowCarouselImageColor(value) } }
 
