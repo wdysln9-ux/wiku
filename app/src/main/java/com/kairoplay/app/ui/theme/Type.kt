@@ -1,14 +1,16 @@
 package com.kairoplay.app.ui.theme
 
+import android.graphics.Typeface
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import android.graphics.Typeface
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Memetakan pilihan pengguna ke font sistem yang tersedia di Android. Font yang tidak
- * terpasang di perangkat akan otomatis memakai fallback sistem Android. */
+/** Memetakan pilihan pengguna ke font sistem Android sambil menyediakan varian bobot,
+ * agar teks tebal dan sedang tidak hilang ketika keluarga font diganti. */
 fun fontFamilyFromChoice(choice: String): FontFamily {
     val familyName = when (choice) {
         "san_francisco" -> "San Francisco"
@@ -16,10 +18,17 @@ fun fontFamilyFromChoice(choice: String): FontFamily {
         "segoe_ui" -> "Segoe UI"
         "roboto" -> "Roboto"
         "sans_serif" -> "sans-serif"
-        else -> null
+        else -> "sans-serif"
     }
-    val typeface = familyName?.let { Typeface.create(it, Typeface.NORMAL) } ?: Typeface.DEFAULT
-    return FontFamily(typeface)
+    val base = Typeface.create(familyName, Typeface.NORMAL)
+    fun face(style: Int) = Typeface.create(base, style)
+
+    return FontFamily(
+        Font(face(Typeface.NORMAL), FontWeight.Normal, FontStyle.Normal),
+        Font(face(Typeface.BOLD), FontWeight.Bold, FontStyle.Normal),
+        Font(face(Typeface.ITALIC), FontWeight.Normal, FontStyle.Italic),
+        Font(face(Typeface.BOLD_ITALIC), FontWeight.Bold, FontStyle.Italic),
+    )
 }
 
 fun kairoTypography(fontFamily: FontFamily) = Typography(
