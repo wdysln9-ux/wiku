@@ -191,7 +191,7 @@ private fun DetailBody(
                 ActionButton(
                     text = if (history == null) "Lanjut Eps $continueEpisode" else "Lanjut Eps $continueEpisode",
                     icon = { Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White) },
-                    modifier = Modifier.weight(1.35f),
+                    modifier = Modifier.weight(1.18f),
                     primary = true,
                     onClick = { onPlayEpisode(continueEpisode) },
                 )
@@ -205,14 +205,7 @@ private fun DetailBody(
                     )
                 }
             }
-            Text(
-                text = history?.let { "Episode ${it.lastEpisode} • progres tersimpan" } ?: "",
-                color = MutedText,
-                fontSize = 11.sp,
-                modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
+         }
 
         item(key = "synopsis") {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 28.dp)) {
@@ -386,7 +379,7 @@ private fun DetailHero(anime: Anime) {
                         date?.let { MetaPill(it) }
                     } else anime.year?.let { MetaPill(it.toString()) }
                     anime.type?.let { MetaPill(it) }
-                    anime.popularity?.takeIf { it > 0 }?.let { MetaPill("${formatCount(it)} users") }
+                    // Views are intentionally hidden until a reliable source is available.
                 }
                 if (anime.genres.isNotEmpty()) {
                     Row(
@@ -396,7 +389,7 @@ private fun DetailHero(anime: Anime) {
                         anime.genres.take(5).forEach { genre ->
                             Box(
                                 Modifier.clip(RoundedCornerShape(18.dp)).border(1.dp, Color(0xFF65502D), RoundedCornerShape(18.dp))
-                                    .background(Color(0xFF242322)).padding(horizontal = 14.dp, vertical = 7.dp),
+                                    .background(Color(0xFF242322)).padding(horizontal = 14.dp, vertical = 8.dp),
                             ) {
                                 Text(genre, color = Color(0xFFD0C9BC), fontSize = 12.sp)
                             }
@@ -411,10 +404,10 @@ private fun DetailHero(anime: Anime) {
 @Composable
 private fun RelatedAnimeCard(anime: Anime, onClick: () -> Unit) {
     Column(
-        Modifier.width(168.dp).kairoClickable { onClick() },
+        Modifier.width(180.dp).kairoClickable { onClick() },
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(13.dp))) {
+        Box(Modifier.fillMaxWidth().height(135.dp).clip(RoundedCornerShape(12.dp))) {
             PosterImage(anime.imageUrl, anime.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             anime.score?.let { score ->
                 Row(
@@ -430,10 +423,7 @@ private fun RelatedAnimeCard(anime: Anime, onClick: () -> Unit) {
                 Text(it, Modifier.align(Alignment.BottomStart).padding(7.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-        anime.popularity?.let {
-            Text("${formatCount(it)} users", color = MutedText, fontSize = 11.sp)
-        }
-        Text(anime.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+         Text(anime.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -443,40 +433,74 @@ private fun EpisodeRowCard(number: Int, progress: EpisodeProgress?, current: Boo
     val ratio = if (progress != null && progress.durationMs > 0L) {
         (progress.positionMs.toFloat() / progress.durationMs).coerceIn(0f, 1f)
     } else if (progress?.completed == true) 1f else 0f
-    Column(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, bottom = 10.dp)
-            .clip(shape)
-            .background(if (current) Color(0xFF242529) else CardBg)
-            .kairoClickable { onClick() }
-            .padding(horizontal = 15.dp, vertical = 14.dp),
+    val opened = progress != null
+
+    Row(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Episode $number", color = Color(0xFFE2E3E6), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Column(
+            Modifier.weight(1f).height(68.dp)
+                .clip(shape)
+                .background(if (current) Color(0xFF242529) else CardBg)
+                .kairoClickable { onClick() }
+                .padding(start = 15.dp, end = 13.dp, top = 12.dp, bottom = 9.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    when {
-                        progress?.completed == true -> "Selesai ditonton"
-                        current && progress != null -> "Lanjutkan menonton"
-                        progress != null -> "Pernah dibuka"
-                        else -> "Belum ditonton"
-                    },
+                    "Episode $number",
+                    color = Color(0xFFE2E3E6),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
+                )
+                if (opened && progress?.durationMs ?: 0L > 0L) {
+                    val elapsed = (progress!!.positionMs / 1000L).coerceAtLeast(0L)
+                    val duration = (progress.durationMs / 1000L).coerceAtLeast(0L)
+                    Text(
+                        "${elapsed / 60}:${(elapsed % 60).toString().padStart(2, '0')} / ${duration / 60}:${(duration % 60).toString().padStart(2, '0')}",
+                        color = Color(0xFFB9BBC0),
+                        fontSize = 11.sp,
+                    )
+                } else if (!opened) {
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Default.Lock,
+                        contentDescription = "Belum pernah dibuka",
+                        tint = Color(0xFF9DA2A8),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+            if (opened) {
+                Text(
+                    if (progress?.completed == true) "Selesai ditonton" else "Pernah dibuka",
                     color = MutedText,
                     fontSize = 11.sp,
                 )
+            } else {
+                Text(" ", fontSize = 11.sp)
             }
-            if (progress != null && progress.durationMs > 0L) {
-                Text(
-                    "${(ratio * 100).toInt()}%",
-                    color = MutedText,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(end = 10.dp),
-                )
+            if (opened && (ratio > 0f || progress?.completed == true)) {
+                Box(Modifier.fillMaxWidth().height(2.dp).clip(CircleShape).background(Color(0xFF45464B))) {
+                    Box(Modifier.fillMaxWidth(ratio).height(2.dp).background(Color(0xFFE33B35)))
+                }
             }
-            Text("›", color = Color(0xFFB9BBC0), fontSize = 23.sp)
         }
-        if (progress != null && (ratio > 0f || progress.completed)) {
-            Box(Modifier.fillMaxWidth().padding(top = 10.dp).height(2.dp).clip(CircleShape).background(Color(0xFF45464B))) {
-                Box(Modifier.fillMaxWidth(ratio).height(2.dp).background(Color(0xFFE33B35)))
+        if (!opened) {
+            Row(
+                Modifier.height(68.dp).kairoClickable { onClick() }.padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text("Buka", color = Color(0xFFE0E1E4), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.Key,
+                    contentDescription = null,
+                    tint = AccentGold,
+                    modifier = Modifier.size(14.dp),
+                )
             }
         }
     }
@@ -527,7 +551,7 @@ private fun MetaPill(text: String) {
 @Composable
 private fun SmallControl(text: String, icon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(
-        Modifier.clip(CircleShape).background(Color(0xFF292B2F)).kairoClickable { onClick() }.padding(horizontal = 10.dp, vertical = 7.dp),
+        Modifier.clip(CircleShape).background(Color(0xFF292B2F)).kairoClickable { onClick() }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
