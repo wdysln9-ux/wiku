@@ -199,7 +199,7 @@ private fun DetailBody(
                     ActionButton(
                         text = if (subscribed) "Subscribed" else "Subscribe",
                         icon = { Icon(Icons.Default.Notifications, contentDescription = null, tint = Color.White) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(0.82f),
                         primary = false,
                         onClick = onToggleSubscribe,
                     )
@@ -456,7 +456,7 @@ private fun EpisodeRowCard(number: Int, progress: EpisodeProgress?, current: Boo
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f),
                 )
-                if (opened && progress?.durationMs ?: 0L > 0L) {
+                if (opened && (progress?.durationMs ?: 0L) > 0L) {
                     val elapsed = (progress!!.positionMs / 1000L).coerceAtLeast(0L)
                     val duration = (progress.durationMs / 1000L).coerceAtLeast(0L)
                     Text(
@@ -528,7 +528,7 @@ private fun ActionButton(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier.height(48.dp).clip(CircleShape)
+        modifier.height(46.dp).clip(CircleShape)
             .background(if (primary) Brush.horizontalGradient(listOf(Color(0xFF39A8F5), Color(0xFF1685DE))) else Brush.horizontalGradient(listOf(Color(0xFF303236), Color(0xFF292B2F))))
             .kairoClickable { onClick() }
             .padding(horizontal = 12.dp),
