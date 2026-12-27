@@ -32,12 +32,14 @@ class SettingsStore(context: Context) {
 
     val lastManualUrl: Flow<String> = prefs.map { it[KEY_MANUAL_URL].orEmpty() }.distinctUntilChanged()
 
-    /** Pilihan keluarga font aplikasi (default mempertahankan sans-serif Android). */
-    val fontFamilyChoice: Flow<String> = prefs.map { it[KEY_FONT_FAMILY] ?: "sans_serif_fallback" }.distinctUntilChanged()
+    /** Lokasi font kustom yang diimpor; null berarti memakai font SansSerif original. */
+    val customFontPath: Flow<String?> = prefs.map { it[KEY_CUSTOM_FONT_PATH] }.distinctUntilChanged()
 
-    suspend fun setFontFamilyChoice(value: String) {
-        val allowed = setOf("san_francisco", "blink_mac", "segoe_ui", "roboto", "sans_serif_fallback", "sans_serif")
-        store.edit { it[KEY_FONT_FAMILY] = value.takeIf(allowed::contains) ?: "sans_serif_fallback" }
+    suspend fun setCustomFontPath(value: String?) {
+        store.edit {
+            if (value.isNullOrBlank()) it.remove(KEY_CUSTOM_FONT_PATH)
+            else it[KEY_CUSTOM_FONT_PATH] = value
+        }
     }
 
     val playbackSpeed: Flow<Float> = prefs.map { it[KEY_SPEED] ?: 1f }.distinctUntilChanged()
@@ -105,7 +107,7 @@ class SettingsStore(context: Context) {
 
     private companion object {
         val KEY_TEMPLATE = stringPreferencesKey("stream_template")
-        val KEY_FONT_FAMILY = stringPreferencesKey("font_family_choice")
+        val KEY_CUSTOM_FONT_PATH = stringPreferencesKey("custom_font_path")
         val KEY_MANUAL_URL = stringPreferencesKey("last_manual_url")
         val KEY_SPEED = floatPreferencesKey("playback_speed")
         val KEY_AUTO_NEXT = booleanPreferencesKey("auto_play_next")
