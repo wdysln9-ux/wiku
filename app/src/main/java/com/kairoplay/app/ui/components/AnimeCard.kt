@@ -39,7 +39,7 @@ import com.kairoplay.app.ui.theme.KairoColors
 import com.kairoplay.app.util.formatCompact
 
 /** Kartu grid dibuat mendekati rasio poster pada referensi Wibuku lama. */
-const val PosterAspect = 0.745f
+const val PosterAspect = 0.737f
 
 @Composable
 fun AnimeCard(
