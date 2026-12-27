@@ -91,6 +91,8 @@ fun SettingsScreen(
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
     val showCarouselImageColor by viewModel.showCarouselImageColor.collectAsStateWithLifecycle()
+    val carouselTitleShade by viewModel.carouselTitleShade.collectAsStateWithLifecycle()
+    val carouselTitleShadeHeight by viewModel.carouselTitleShadeHeight.collectAsStateWithLifecycle()
     val posterGradientStart by viewModel.posterGradientStart.collectAsStateWithLifecycle()
     val blockedUsers by viewModel.blockedUsers.collectAsStateWithLifecycle()
     val account by accountViewModel.state.collectAsStateWithLifecycle()
@@ -161,6 +163,19 @@ fun SettingsScreen(
                         checked = showCarouselImageColor,
                         onCheckedChange = viewModel::setShowCarouselImageColor,
                     )
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        text = "Kegelapan gradasi judul carousel: ${(carouselTitleShade * 100).toInt()}%",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = KairoColors.TextPrimary,
+                    )
+                    Slider(value = carouselTitleShade, onValueChange = viewModel::setCarouselTitleShade, valueRange = 0f..0.8f, steps = 7)
+                    Text(
+                        text = "Tinggi gradasi judul carousel: ${(carouselTitleShadeHeight * 100).toInt()}%",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = KairoColors.TextPrimary,
+                    )
+                    Slider(value = carouselTitleShadeHeight, onValueChange = viewModel::setCarouselTitleShadeHeight, valueRange = 0.15f..0.5f, steps = 6)
                     Spacer(Modifier.height(14.dp))
                     ToggleRow(
                         title = "Tampilkan Global Chat",
