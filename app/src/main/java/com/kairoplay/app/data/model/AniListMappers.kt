@@ -24,6 +24,7 @@ fun AniMedia.toDomain(latestEpisode: Int? = null, isNew: Boolean = false, airing
     return Anime(
         malId = id,
         title = name,
+        englishTitle = title?.english?.takeIf { it.isNotBlank() && it != name },
         imageUrl = coverImage?.large ?: coverImage?.extraLarge,
         type = mapFormat(format),
         episodes = episodes?.takeIf { it > 0 },
@@ -37,7 +38,7 @@ fun AniMedia.toDomain(latestEpisode: Int? = null, isNew: Boolean = false, airing
         studios = studios?.nodes.orEmpty().mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } },
         latestEpisode = latestEpisode ?: derivedLatest,
         isNew = isNew,
-        airingAt = airingAt,
+        airingAt = airingAt ?: nextAiringEpisode?.airingAt,
         trailerUrl = trailerLink(trailer?.site, trailer?.id),
         bannerUrl = bannerImage?.takeIf { it.isNotBlank() },
         imageColor = coverImage?.color?.takeIf { it.isNotBlank() },
