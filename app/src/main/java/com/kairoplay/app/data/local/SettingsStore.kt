@@ -56,6 +56,14 @@ class SettingsStore(context: Context) {
 
     suspend fun setPosterGradientStart(value: Float) { store.edit { it[KEY_POSTER_GRADIENT_START] = value.coerceIn(0f, 0.99f) } }
 
+    /** Intensitas gelap gradasi di bawah judul carousel (default 40%). */
+    val carouselTitleShade: Flow<Float> = prefs.map { it[KEY_CAROUSEL_TITLE_SHADE] ?: 0.40f }.distinctUntilChanged()
+    suspend fun setCarouselTitleShade(value: Float) { store.edit { it[KEY_CAROUSEL_TITLE_SHADE] = value.coerceIn(0f, 0.9f) } }
+
+    /** Tinggi area gradasi judul carousel (default 28%). */
+    val carouselTitleShadeHeight: Flow<Float> = prefs.map { it[KEY_CAROUSEL_TITLE_SHADE_HEIGHT] ?: 0.28f }.distinctUntilChanged()
+    suspend fun setCarouselTitleShadeHeight(value: Float) { store.edit { it[KEY_CAROUSEL_TITLE_SHADE_HEIGHT] = value.coerceIn(0.15f, 0.5f) } }
+
     /** Tampilkan latar ImageColor dari anime carousel (default aktif). */
     val showCarouselImageColor: Flow<Boolean> = prefs.map { it[KEY_SHOW_CAROUSEL_IMAGE_COLOR] ?: true }.distinctUntilChanged()
 
@@ -106,6 +114,8 @@ class SettingsStore(context: Context) {
         val KEY_SHOW_GLOBAL_CHAT = booleanPreferencesKey("show_global_chat")
         val KEY_SHOW_CAROUSEL_INDICATORS = booleanPreferencesKey("show_carousel_indicators")
         val KEY_SHOW_CAROUSEL_IMAGE_COLOR = booleanPreferencesKey("show_carousel_image_color")
+        val KEY_CAROUSEL_TITLE_SHADE = floatPreferencesKey("carousel_title_shade")
+        val KEY_CAROUSEL_TITLE_SHADE_HEIGHT = floatPreferencesKey("carousel_title_shade_height")
         val KEY_POSTER_GRADIENT_START = floatPreferencesKey("poster_gradient_start")
     }
 }
