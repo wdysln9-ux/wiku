@@ -4,6 +4,7 @@ import android.graphics.Typeface
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 
 /** Font bawaan tetap SansSerif seperti versi original; font impor hanya mengganti keluarga font. */
