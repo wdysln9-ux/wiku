@@ -78,6 +78,7 @@ internal object AniListQueries {
             startDate { year }
             duration
             studios(isMain: true) { nodes { name } }
+            recommendations(sort: RATING_DESC, perPage: 8) { nodes { mediaRecommendation { ...M } } }
             characters(sort: ROLE, perPage: 8) {
               edges {
                 role
