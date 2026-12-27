@@ -146,7 +146,7 @@ fun DetailScreen(
                 .size(42.dp)
                 .clip(CircleShape)
                 .background(Color(0x66000000))
-                .kairoClickable(onBack),
+                .kairoClickable { onBack() },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Color.White)
@@ -411,7 +411,7 @@ private fun DetailHero(anime: Anime) {
 @Composable
 private fun RelatedAnimeCard(anime: Anime, onClick: () -> Unit) {
     Column(
-        Modifier.width(168.dp).kairoClickable(onClick),
+        Modifier.width(168.dp).kairoClickable { onClick() },
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(13.dp))) {
@@ -447,7 +447,7 @@ private fun EpisodeRowCard(number: Int, progress: EpisodeProgress?, current: Boo
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, bottom = 10.dp)
             .clip(shape)
             .background(if (current) Color(0xFF242529) else CardBg)
-            .kairoClickable(onClick)
+            .kairoClickable { onClick() }
             .padding(horizontal = 15.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -488,7 +488,7 @@ private fun EpisodeGridCard(number: Int, progress: EpisodeProgress?, current: Bo
         modifier.height(76.dp).clip(RoundedCornerShape(13.dp))
             .background(if (current) Color(0xFF29333C) else CardBg)
             .border(1.dp, if (current) AccentBlue else Color(0xFF2B3036), RoundedCornerShape(13.dp))
-            .kairoClickable(onClick),
+            .kairoClickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         Text("Episode $number", color = Color.White, fontSize = 12.sp)
@@ -506,7 +506,7 @@ private fun ActionButton(
     Row(
         modifier.height(48.dp).clip(CircleShape)
             .background(if (primary) Brush.horizontalGradient(listOf(Color(0xFF39A8F5), Color(0xFF1685DE))) else Brush.horizontalGradient(listOf(Color(0xFF303236), Color(0xFF292B2F))))
-            .kairoClickable(onClick)
+            .kairoClickable { onClick() }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -527,7 +527,7 @@ private fun MetaPill(text: String) {
 @Composable
 private fun SmallControl(text: String, icon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(
-        Modifier.clip(CircleShape).background(Color(0xFF292B2F)).kairoClickable(onClick).padding(horizontal = 10.dp, vertical = 7.dp),
+        Modifier.clip(CircleShape).background(Color(0xFF292B2F)).kairoClickable { onClick() }.padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
