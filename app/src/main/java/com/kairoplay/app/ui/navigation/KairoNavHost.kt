@@ -195,8 +195,6 @@ fun KairoNavHost(
             composable(Routes.PROFILE) {
                 ProfileScreen(
                     onBack = { navController.popBackStack() },
-                    onOpenAuth = { navController.navigate(Routes.AUTH) { launchSingleTop = true } },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 )
             }
 
@@ -255,6 +253,7 @@ fun KairoNavHost(
             ) {
                 DetailScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenAnime = { relatedMalId -> navController.navigate(Routes.detail(relatedMalId)) { launchSingleTop = true } },
                     onPlay = { malId, title, episode, total, manualUrl ->
                         navController.navigate(Routes.player(malId, episode, title, total, manualUrl)) {
                             launchSingleTop = true
