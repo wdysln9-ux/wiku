@@ -90,6 +90,7 @@ fun SettingsScreen(
     val maxHeight by viewModel.maxVideoHeight.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
+    val showCarouselImageColor by viewModel.showCarouselImageColor.collectAsStateWithLifecycle()
     val posterGradientStart by viewModel.posterGradientStart.collectAsStateWithLifecycle()
     val blockedUsers by viewModel.blockedUsers.collectAsStateWithLifecycle()
     val account by accountViewModel.state.collectAsStateWithLifecycle()
@@ -154,6 +155,13 @@ fun SettingsScreen(
                 }
 
                 SettingsCard(title = "Tampilan Beranda") {
+                    ToggleRow(
+                        title = "Background ImageColor carousel",
+                        description = "Tampilkan atau sembunyikan warna latar dari anime yang sedang tampil di carousel.",
+                        checked = showCarouselImageColor,
+                        onCheckedChange = viewModel::setShowCarouselImageColor,
+                    )
+                    Spacer(Modifier.height(14.dp))
                     ToggleRow(
                         title = "Tampilkan Global Chat",
                         description = "Sembunyikan strip Global Chat di halaman Beranda.",
