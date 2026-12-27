@@ -31,6 +31,8 @@ import kotlinx.serialization.json.JsonObject
 @Serializable data class AniStudio(val name: String? = null)
 @Serializable data class AniNextEpisode(val episode: Int? = null, val airingAt: Long? = null)
 @Serializable data class AniCharacterConnection(val edges: List<AniCharacterEdge>? = null)
+@Serializable data class AniRecommendationConnection(val nodes: List<AniRecommendation>? = null)
+@Serializable data class AniRecommendation(val mediaRecommendation: AniMedia? = null)
 @Serializable data class AniCharacterEdge(val role: String? = null, val node: AniCharacterNode? = null, val voiceActors: List<AniCharacterNode>? = null)
 @Serializable data class AniCharacterNode(val name: AniPersonName? = null, val image: AniCover? = null)
 @Serializable data class AniPersonName(val full: String? = null)
