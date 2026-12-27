@@ -23,6 +23,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -40,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -126,6 +132,16 @@ fun HomeContent(
     val animatedCarouselColor by androidx.compose.animation.animateColorAsState(targetValue = carouselImageColor, animationSpec = androidx.compose.animation.core.tween(900), label = "carouselImageColor")
     // Kurangi saturasi warna AniList dengan mencampurnya sedikit ke warna dasar aplikasi.
     val softenedCarouselColor = androidx.compose.ui.graphics.lerp(animatedCarouselColor, KairoColors.BgBottom, 0.38f)
+    val showCarouselImageColor by viewModel.showCarouselImageColor.collectAsStateWithLifecycle()
+    var carouselBackgroundScroll by remember { mutableFloatStateOf(0f) }
+    val carouselBackgroundScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                carouselBackgroundScroll += consumed.y
+                return Offset.Zero
+            }
+        }
+    }
     val socialState by social.state.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
@@ -156,18 +172,24 @@ fun HomeContent(
     LaunchedEffect(searching) { listState.scrollToItem(0) }
 
     Box(modifier = Modifier.fillMaxSize().background(KairoColors.BgBottom)) {
-        Box(modifier = Modifier.fillMaxWidth().height(820.dp).background(Brush.verticalGradient(
-            0.00f to KairoColors.BgBottom,
-            0.12f to KairoColors.BgBottom,
-            0.22f to softenedCarouselColor.copy(alpha = 0.26f),
-            0.48f to softenedCarouselColor.copy(alpha = 0.17f),
-            0.72f to KairoColors.BgBottom,
-            1.00f to KairoColors.BgBottom,
-        )))
+        if (showCarouselImageColor) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(820.dp)
+                    .graphicsLayer { translationY = carouselBackgroundScroll }
+                    .background(Brush.verticalGradient(
+                        0.00f to KairoColors.BgBottom,
+                        0.12f to KairoColors.BgBottom,
+                        0.22f to softenedCarouselColor.copy(alpha = 0.26f),
+                        0.48f to softenedCarouselColor.copy(alpha = 0.17f),
+                        0.72f to KairoColors.BgBottom,
+                        1.00f to KairoColors.BgBottom,
+                    )),
+            )
+        }
         LazyColumn(
             state = listState,
             contentPadding = contentPadding,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().nestedScroll(carouselBackgroundScrollConnection),
         ) {
         if (!searching) {
             item(key = "profile") {
