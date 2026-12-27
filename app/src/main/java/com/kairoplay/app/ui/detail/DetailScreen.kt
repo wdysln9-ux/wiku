@@ -370,10 +370,10 @@ private fun DetailHero(anime: Anime) {
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    anime.scoreLabel?.let {
+                    anime.score?.let { score ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Star, tint = AccentGold, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Text(it, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(String.format(Locale.US, "%.2f", score), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     anime.studios.firstOrNull()?.let { MetaPill(it) }
@@ -416,14 +416,14 @@ private fun RelatedAnimeCard(anime: Anime, onClick: () -> Unit) {
     ) {
         Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(13.dp))) {
             PosterImage(anime.imageUrl, anime.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            anime.scoreLabel?.let {
+            anime.score?.let { score ->
                 Row(
                     Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(bottomStart = 9.dp))
                         .background(Color(0xCC25251F)).padding(horizontal = 7.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Default.Star, contentDescription = null, tint = AccentGold, modifier = Modifier.size(12.dp))
-                    Text(it, color = Color.White, fontSize = 11.sp)
+                    Text(String.format(Locale.US, "%.2f", score), color = Color.White, fontSize = 11.sp)
                 }
             }
             anime.episodeBadge?.let {
