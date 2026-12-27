@@ -145,6 +145,8 @@ fun HomeContent(
     val socialState by social.state.collectAsStateWithLifecycle()
     val showGlobalChat by viewModel.showGlobalChat.collectAsStateWithLifecycle()
     val showCarouselIndicators by viewModel.showCarouselIndicators.collectAsStateWithLifecycle()
+    val carouselTitleShade by viewModel.carouselTitleShade.collectAsStateWithLifecycle()
+    val carouselTitleShadeHeight by viewModel.carouselTitleShadeHeight.collectAsStateWithLifecycle()
     val posterGradientStart by viewModel.posterGradientStart.collectAsStateWithLifecycle()
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val banner by viewModel.banner.collectAsStateWithLifecycle()
@@ -295,6 +297,8 @@ fun HomeContent(
                 onOpenAnime = onOpenAnime,
                 onRetry = viewModel::loadBanner,
                 showIndicators = showCarouselIndicators,
+                titleShade = carouselTitleShade,
+                titleShadeHeight = carouselTitleShadeHeight,
                 onImageColorChange = { hex -> carouselImageColor = hex?.let { runCatching { Color(AndroidColor.parseColor(it)) }.getOrNull() } ?: Color.Transparent },
             )
         }
@@ -608,6 +612,8 @@ private fun BannerCarousel(
     onOpenAnime: (Int) -> Unit,
     onRetry: () -> Unit,
     showIndicators: Boolean,
+    titleShade: Float,
+    titleShadeHeight: Float,
     onImageColorChange: (String?) -> Unit,
 ) {
     val ranked = state.items.mapIndexed { index, anime -> (index + 1) to anime }
@@ -649,7 +655,7 @@ private fun BannerCarousel(
                 ) { page ->
                     val (rank, anime) = slides[page]
                     LaunchedEffect(anime.malId, anime.imageColor) { onImageColorChange(anime.imageColor) }
-                    BannerSlide(rank = rank, anime = anime, onClick = { onOpenAnime(anime.malId) })
+                    BannerSlide(rank = rank, anime = anime, titleShade = titleShade, titleShadeHeight = titleShadeHeight, onClick = { onOpenAnime(anime.malId) })
                 }
                 if (showIndicators) {
                     Spacer(Modifier.height(10.dp))
@@ -678,7 +684,7 @@ private fun BannerCarousel(
 private const val BannerAspect = 2.1f
 
 @Composable
-private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
+private fun BannerSlide(rank: Int, anime: Anime, titleShade: Float, titleShadeHeight: Float, onClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     Box(
         modifier = Modifier
@@ -696,8 +702,11 @@ private fun BannerSlide(rank: Int, anime: Anime, onClick: () -> Unit) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .fillMaxHeight(0.38f)
-                .background(Color.Black.copy(alpha = 0.75f)),
+                .fillMaxHeight(titleShadeHeight)
+                .background(Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0f),
+                    1f to Color.Black.copy(alpha = titleShade.coerceIn(0f, 0.9f)),
+                )),
         )
         Text(
             text = "#$rank",
