@@ -20,7 +20,7 @@ import kotlinx.serialization.json.JsonObject
     val startDate: AniDate? = null, val duration: Int? = null, val studios: AniStudios? = null,
     val nextAiringEpisode: AniNextEpisode? = null, val trailer: AniTrailer? = null,
     val externalLinks: List<AniExternalLink>? = null, val bannerImage: String? = null,
-    val popularity: Int? = null, val characters: AniCharacterConnection? = null
+    val popularity: Int? = null, val characters: AniCharacterConnection? = null, val recommendations: AniRecommendationConnection? = null
 )
 @Serializable data class AniExternalLink(val site: String? = null, val url: String? = null, val type: String? = null)
 @Serializable data class AniTrailer(val id: String? = null, val site: String? = null)
