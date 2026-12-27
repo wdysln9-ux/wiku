@@ -3,9 +3,6 @@ package com.kairoplay.app.ui.theme
 import android.graphics.Typeface
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -14,13 +11,7 @@ fun kairoFontFamily(customFontPath: String?): FontFamily {
     if (customFontPath.isNullOrBlank()) return FontFamily.SansSerif
     return runCatching {
         val base = Typeface.createFromFile(customFontPath)
-        fun face(weight: Int): Typeface = Typeface.create(base, if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
-        FontFamily(
-            Font(face(400), FontWeight.Normal, FontStyle.Normal),
-            Font(face(500), FontWeight.Medium, FontStyle.Normal),
-            Font(face(600), FontWeight.SemiBold, FontStyle.Normal),
-            Font(face(700), FontWeight.Bold, FontStyle.Normal),
-        )
+        FontFamily(base)
     }.getOrDefault(FontFamily.SansSerif)
 }
 
