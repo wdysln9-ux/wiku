@@ -92,26 +92,34 @@ private enum class SeekHint(val label: String) {
 }
 
 /**
- * Layar pemutar Media3 ExoPlayer dengan kontrol kaca kustom.
- * Mode default: fullscreen landscape (bar sistem disembunyikan). Tombol fullscreen beralih ke mode portrait
- * (video 16:9 di atas + panel info/URL manual di bawah). Tanpa iklan pop-up: hanya ExoPlayer + PlayerView tanpa
- * kontrol bawaan dan tanpa WebView.
+ * Layar pemutar Media3 ExoPlayer gaya Wibuku.
+ * Mode default: portrait dengan video 16:9 di atas, bar kontrol di bawah video, lalu panel
+ * info/episode/komentar. Tombol fullscreen beralih ke landscape dengan kontrol overlay kaca.
+ * Tanpa iklan pop-up: hanya ExoPlayer + PlayerView tanpa kontrol bawaan dan tanpa WebView.
  */
 @Composable
 fun PlayerScreen(
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAuth: () -> Unit = {},
     viewModel: PlayerViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val episode by viewModel.episode.collectAsStateWithLifecycle()
+    val anime by viewModel.anime.collectAsStateWithLifecycle()
     val savedSpeed by viewModel.playbackSpeed.collectAsStateWithLifecycle()
     val autoPlayNext by viewModel.autoPlayNext.collectAsStateWithLifecycle()
     val maxHeight by viewModel.maxVideoHeight.collectAsStateWithLifecycle()
     val inPip by PipState.isInPip
+    val commentsVm: com.kairoplay.app.ui.comments.CommentsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    val socialVm: com.kairoplay.app.ui.premium.SocialInfoViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    val socialState by socialVm.state.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(anime?.malId) {
+        commentsVm.bind(anime?.title ?: viewModel.title, anime?.imageUrl)
+    }
 
     var autoNextCountdown by remember { mutableStateOf<Int?>(null) }
-    var fullscreen by rememberSaveable { mutableStateOf(true) }
+    var fullscreen by rememberSaveable { mutableStateOf(false) }
     var volume by rememberSaveable { mutableStateOf(1f) }
     var controlsVisible by remember { mutableStateOf(true) }
     var settingsOpen by remember { mutableStateOf(false) }
@@ -318,25 +326,12 @@ fun PlayerScreen(
         autoPlayNext = autoPlayNext,
     )
 
-    val frameShape = RoundedCornerShape(24.dp)
-    val frameEdge = remember {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.5f),
-                Color.White.copy(alpha = 0.06f),
-                KairoColors.IceCyan.copy(alpha = 0.3f),
-            ),
-        )
-    }
     val stageModifier = if (compact) {
         Modifier.fillMaxSize()
     } else {
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
             .aspectRatio(16f / 9f)
-            .clip(frameShape)
-            .border(1.dp, frameEdge, frameShape)
     }
 
     Box(
@@ -344,8 +339,6 @@ fun PlayerScreen(
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        if (!compact) AuroraBackground()
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -446,34 +439,53 @@ fun PlayerScreen(
                 )
             }
 
-            // ---------- Panel info (portrait) ----------
+            // ---------- Bar kontrol + panel info & komentar (portrait, gaya Wibuku) ----------
             if (!compact) {
-                PlayerInfoPanel(
-                    title = viewModel.title,
+                PlayerControlBar(
                     episode = episode,
-                    totalEpisodes = viewModel.totalEpisodes,
-                    stream = ready?.stream,
-                    hasPrevious = viewModel.hasPrevious(),
-                    hasNext = viewModel.hasNext(),
+                    isPlaying = snapshot.playWhenReady && snapshot.playbackState != Player.STATE_ENDED,
+                    positionMs = snapshot.positionMs,
+                    durationMs = snapshot.durationMs,
                     speed = savedSpeed,
-                    volume = volume,
-                    onPrevious = { viewModel.goToEpisode(episode - 1) },
-                    onNext = { viewModel.goToEpisode(episode + 1) },
-                    onSpeedChange = { viewModel.setPlaybackSpeed(it) },
-                    onVolumeChange = { volume = it },
-                    validateUrl = viewModel::validateManualUrl,
-                    onPlayUrl = viewModel::playManualUrl,
-                    qualityOptions = snapshot.availableHeights,
                     maxHeight = maxHeight,
-                    onQualityChange = { height ->
-                        viewModel.setMaxVideoHeight(height)
-                    },
-                    autoPlayNext = autoPlayNext,
-                    onAutoPlayChange = { viewModel.setAutoPlayNext(it) },
-                    onSkipIntro = actions.onSkipIntro,
-                    onEnterPip = actions.onEnterPip,
-                    modifier = Modifier.weight(1f),
+                    qualityOptions = snapshot.availableHeights,
+                    hasPrevious = viewModel.hasPrevious(),
+                    onPrevious = { viewModel.goToEpisode(episode - 1) },
+                    onTogglePlay = { togglePlayback(exoPlayer) },
+                    onSeekBack = { exoPlayer.seekBack() },
+                    onSeekForward = { exoPlayer.seekForward() },
+                    onSeekTo = { exoPlayer.seekTo(it) },
+                    onSpeedChange = { viewModel.setPlaybackSpeed(it) },
+                    onQualityChange = { viewModel.setMaxVideoHeight(it) },
+                    onToggleFullscreen = { fullscreen = true },
                 )
+                val commentsState by commentsVm.state.collectAsStateWithLifecycle()
+                androidx.compose.foundation.lazy.LazyColumn(
+                    state = androidx.compose.foundation.lazy.rememberLazyListState(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    playerInfoSection(
+                        anime = anime,
+                        fallbackTitle = viewModel.title,
+                        episode = episode,
+                        totalEpisodes = viewModel.totalEpisodes,
+                        koin = socialState.me?.koin ?: 0L,
+                        onGoToEpisode = { viewModel.goToEpisode(it) },
+                        onOpenRules = onOpenSettings,
+                        volume = volume,
+                        onVolumeChange = { volume = it },
+                        autoPlayNext = autoPlayNext,
+                        onAutoPlayChange = { viewModel.setAutoPlayNext(it) },
+                        validateUrl = viewModel::validateManualUrl,
+                        onPlayUrl = viewModel::playManualUrl,
+                    )
+                    com.kairoplay.app.ui.comments.commentsSection(
+                        state = commentsState,
+                        viewModel = commentsVm,
+                        onLogin = onOpenAuth,
+                        onOpenSettings = onOpenSettings,
+                    )
+                }
             }
         }
     }
