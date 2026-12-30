@@ -1,6 +1,7 @@
 package com.kairoplay.app.ui.comments
 
 import com.kairoplay.app.ui.theme.kairoClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,8 +47,9 @@ import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.util.formatRelativeTime
 
 /**
- * Bagian komentar yang disisipkan ke LazyColumn halaman detail anime: judul, kolom tulis,
- * daftar komentar dengan balasan, hapus (milik sendiri / admin), dan laporkan.
+ * Bagian komentar gaya Wibuku yang disisipkan ke LazyColumn (detail anime & pemutar):
+ * judul "N Comments", chip Top Comment/Terbaru, kolom tulis, daftar komentar dengan
+ * balasan (lembar bawah), hapus (milik sendiri / admin), dan laporkan.
  */
 fun LazyListScope.commentsSection(
     state: CommentsUiState,
@@ -55,32 +58,52 @@ fun LazyListScope.commentsSection(
     onOpenSettings: () -> Unit,
 ) {
     item(key = "comments-header") {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "Komentar",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = KairoColors.TextPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            if (state.configured) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .kairoClickable(onClick = viewModel::load),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = KairoIcons.Retry,
-                        contentDescription = "Muat ulang komentar",
-                        tint = KairoColors.TextSecondary,
-                        modifier = Modifier.size(20.dp),
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${state.comments.size} Comments",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = KairoColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.configured) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .kairoClickable(onClick = viewModel::load),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = KairoIcons.Retry,
+                            contentDescription = "Muat ulang komentar",
+                            tint = KairoColors.TextSecondary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CommentSort.entries.forEach { option ->
+                    val active = option == state.sort
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (active) androidx.compose.ui.graphics.Color.White else KairoColors.Surface)
+                            .kairoClickable { viewModel.setSort(option) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = option.label,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (active) androidx.compose.ui.graphics.Color(0xFF111214) else KairoColors.TextPrimary,
+                        )
+                    }
                 }
             }
         }
@@ -134,50 +157,126 @@ fun LazyListScope.commentsSection(
             )
         }
 
-        else -> items(items = state.comments, key = { "comment-${it.id}" }) { comment ->
-            val replies = state.replies[comment.id].orEmpty()
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                CommentRow(
-                    comment = comment,
-                    state = state,
-                    viewModel = viewModel,
-                    isReply = false,
+        else -> {
+            val sorted = when (state.sort) {
+                CommentSort.TOP -> state.comments.sortedByDescending { state.replyCounts[it.id] ?: 0 }
+                CommentSort.NEW -> state.comments.sortedByDescending { it.createdMillis }
+            }
+            items(items = sorted, key = { "comment-${it.id}" }) { comment ->
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    CommentRow(
+                        comment = comment,
+                        state = state,
+                        viewModel = viewModel,
+                        isReply = false,
+                    )
+                    val count = state.replyCounts[comment.id] ?: 0
+                    if (count > 0) {
+                        Text(
+                            text = "Lihat $count balasan",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = KairoColors.IceCyanSoft,
+                            modifier = Modifier
+                                .padding(start = 54.dp, top = 4.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .kairoClickable { viewModel.openRepliesSheet(comment.id) }
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    item(key = "replies-sheet") {
+        if (state.sheetRoot != null) {
+            RepliesSheet(state = state, viewModel = viewModel, onLogin = onLogin)
+        }
+    }
+}
+
+/** Lembar balasan gaya Wibuku: gambar anime di atas, judul "Replies" + tutup, daftar balasan, kolom tulis. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun RepliesSheet(state: CommentsUiState, viewModel: CommentsViewModel, onLogin: () -> Unit) {
+    val rootId = state.sheetRoot ?: return
+    val root = state.comments.firstOrNull { it.id == rootId }
+    val replies = state.replies[rootId].orEmpty()
+
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = viewModel::closeRepliesSheet,
+        containerColor = KairoColors.BgTop,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
+            ) {
+                com.kairoplay.app.ui.components.PosterImage(
+                    url = root?.animeImage,
+                    contentDescription = root?.animeTitle,
+                    modifier = Modifier.fillMaxWidth().height(140.dp),
                 )
-                val count = state.replyCounts[comment.id] ?: 0
-                val open = comment.id in state.expanded
-                if (count > 0 || open) {
-                    Text(
-                        text = if (open) "Sembunyikan balasan" else "Lihat $count balasan",
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                        color = KairoColors.IceCyanSoft,
-                        modifier = Modifier
-                            .padding(start = 54.dp, top = 4.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .kairoClickable { viewModel.toggleReplies(comment.id) }
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp)
+                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Replies",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = KairoColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .kairoClickable(onClick = viewModel::closeRepliesSheet),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = KairoIcons.Close,
+                        contentDescription = "Tutup balasan",
+                        tint = KairoColors.TextPrimary,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
-                if (open) {
-                    if (comment.id in state.loadingReplies) {
+            }
+            androidx.compose.foundation.lazy.LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp),
+            ) {
+                if (rootId in state.loadingReplies) {
+                    item(key = "sheet-loading") {
                         Text(
                             text = "Memuat balasan…",
                             style = MaterialTheme.typography.bodySmall,
                             color = KairoColors.TextSecondary,
-                            modifier = Modifier.padding(start = 54.dp, top = 4.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
                     }
-                    replies.forEach { reply ->
-                        Box(modifier = Modifier.padding(start = 40.dp, top = 6.dp)) {
-                            CommentRow(
-                                comment = reply,
-                                state = state,
-                                viewModel = viewModel,
-                                isReply = true,
-                            )
-                        }
+                }
+                items(items = replies, key = { "sheet-reply-${it.id}" }) { reply ->
+                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        CommentRow(comment = reply, state = state, viewModel = viewModel, isReply = true)
                     }
                 }
+                item(key = "sheet-composer") {
+                    Composer(state = state, viewModel = viewModel, onLogin = onLogin)
+                }
             }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -297,7 +396,7 @@ private fun CommentRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 UserNameLine(profile = author, modifier = Modifier.weight(1f))
                 Text(
-                    text = formatRelativeTime(comment.createdMillis),
+                    text = "• ${formatRelativeTime(comment.createdMillis)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = KairoColors.TextTertiary,
                 )
@@ -310,10 +409,10 @@ private fun CommentRow(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            KairoIcons.MoreVert,
-                            contentDescription = "Menu komentar",
+                            KairoIcons.Flag,
+                            contentDescription = "Menu komentar / laporkan",
                             tint = KairoColors.TextSecondary,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
