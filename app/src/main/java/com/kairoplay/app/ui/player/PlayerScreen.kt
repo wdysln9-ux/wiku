@@ -76,6 +76,7 @@ import androidx.media3.ui.PlayerView
 import com.kairoplay.app.data.stream.ResolvedStream
 import com.kairoplay.app.data.stream.StreamKind
 import com.kairoplay.app.ui.AppViewModelProvider
+import com.kairoplay.app.ui.comments.commentsSection
 import com.kairoplay.app.ui.components.AuroraBackground
 import com.kairoplay.app.ui.components.GlassButton
 import com.kairoplay.app.ui.components.GlassSurface
@@ -479,7 +480,7 @@ fun PlayerScreen(
                         validateUrl = viewModel::validateManualUrl,
                         onPlayUrl = viewModel::playManualUrl,
                     )
-                    com.kairoplay.app.ui.comments.commentsSection(
+                    commentsSection(
                         state = commentsState,
                         viewModel = commentsVm,
                         onLogin = onOpenAuth,
