@@ -37,6 +37,7 @@ import com.kairoplay.app.ui.minigame.SusunBalokScreen
 import com.kairoplay.app.ui.minigame.TebakAnimeScreen
 import com.kairoplay.app.ui.player.PlayerScreen
 import com.kairoplay.app.ui.profile.ProfileScreen
+import com.kairoplay.app.ui.premium.PremiumScreen
 import com.kairoplay.app.ui.settings.SettingsScreen
 import com.kairoplay.app.ui.theme.KairoColors
 import com.kairoplay.app.ui.theme.LocalAnimationsEnabled
@@ -49,6 +50,7 @@ import com.kairoplay.app.ui.theme.orNone
 object Routes {
     const val MAIN = "main"
     const val PROFILE = "profile"
+    const val PREMIUM = "premium"
     const val SETTINGS = "settings"
     const val AUTH = "auth"
     const val HISTORY = "history"
@@ -98,7 +100,7 @@ private fun pushEnter(): EnterTransition =
 
 private fun pushExit(): ExitTransition =
     fadeOut(tween(TransitionMs / 2, easing = Ease)) +
-        slideOutHorizontally(tween<IntOffset>(TransitionMs, easing = Ease)) { fullWidth -> -fullWidth / 14 }
+        slideOutHorizontally(tween<IntOffset>(TransitionMs / 2, easing = Ease)) { fullWidth -> -fullWidth / 14 }
 
 private fun popEnter(): EnterTransition =
     fadeIn(tween(TransitionMs, easing = Ease)) +
@@ -106,7 +108,7 @@ private fun popEnter(): EnterTransition =
 
 private fun popExit(): ExitTransition =
     fadeOut(tween(TransitionMs / 2, easing = Ease)) +
-        slideOutHorizontally(tween<IntOffset>(TransitionMs, easing = Ease)) { fullWidth -> fullWidth / 10 }
+        slideOutHorizontally(tween<IntOffset>(TransitionMs / 2, easing = Ease)) { fullWidth -> fullWidth / 10 }
 
 @Composable
 fun KairoNavHost(
@@ -157,6 +159,16 @@ fun KairoNavHost(
                     onOpenHistory = {
                         navController.navigate(Routes.HISTORY) { launchSingleTop = true }
                     },
+                    onOpenPremium = {
+                        navController.navigate(Routes.PREMIUM) { launchSingleTop = true }
+                    },
+                )
+            }
+
+            composable(Routes.PREMIUM) {
+                PremiumScreen(
+                    onBack = { navController.popBackStack() },
+                    onLogin = { navController.navigate(Routes.AUTH) { launchSingleTop = true } },
                 )
             }
 
@@ -261,6 +273,8 @@ fun KairoNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onOpenAuth = { navController.navigate(Routes.AUTH) { launchSingleTop = true } },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 )
             }
 
@@ -291,6 +305,9 @@ fun KairoNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenSettings = {
                         navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
+                    },
+                    onOpenAuth = {
+                        navController.navigate(Routes.AUTH) { launchSingleTop = true }
                     },
                 )
             }
