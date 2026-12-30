@@ -11,23 +11,16 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import com.kairoplay.app.ui.theme.kairoClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -37,36 +30,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kairoplay.app.data.model.HistoryItem
 import com.kairoplay.app.ui.AppViewModelProvider
-import com.kairoplay.app.ui.components.AuroraBackground
 import com.kairoplay.app.ui.components.LocalHazeState
-import com.kairoplay.app.ui.components.RoundFab
 import com.kairoplay.app.ui.history.HistoryContent
 import com.kairoplay.app.ui.history.HistoryViewModel
 import com.kairoplay.app.ui.home.HomeContent
 import com.kairoplay.app.ui.home.HomeViewModel
 import com.kairoplay.app.ui.list.ListKind
 import com.kairoplay.app.ui.premium.SocialInfoViewModel
-import com.kairoplay.app.ui.profile.ProfileScreen
 import com.kairoplay.app.ui.schedule.ScheduleContent
 import com.kairoplay.app.ui.schedule.ScheduleViewModel
 import com.kairoplay.app.ui.subscribed.SubscribedContent
 import com.kairoplay.app.ui.subscribed.SubscribedViewModel
 import com.kairoplay.app.ui.theme.KairoColors
-import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.ui.theme.LocalAnimationsEnabled
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 
 /**
- * Layar utama dengan tab Home, Jadwal, Riwayat, Subscribed, dan Profil.
+ * Layar utama dengan tab Home, Jadwal, Riwayat, dan Subscribed gaya Wibuku.
+ * Profil dibuka dari avatar di bar atas Beranda; pengaturan dari halaman Profil.
  */
 @Composable
 fun MainScreen(
@@ -78,6 +64,7 @@ fun MainScreen(
     onOpenAuth: () -> Unit,
     onOpenChat: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenPremium: () -> Unit = {},
 ) {
     val catalogVm: CatalogViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val homeVm: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
@@ -85,7 +72,6 @@ fun MainScreen(
     val historyVm: HistoryViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val subscribedVm: SubscribedViewModel = viewModel(factory = AppViewModelProvider.Factory)
     val socialVm: SocialInfoViewModel = viewModel(factory = AppViewModelProvider.Factory)
-    val socialState by socialVm.state.collectAsStateWithLifecycle()
 
     var tab by rememberSaveable { mutableStateOf(MainTab.HOME) }
     BackHandler(enabled = tab != MainTab.HOME) { tab = MainTab.HOME }
@@ -114,7 +100,7 @@ fun MainScreen(
     CompositionLocalProvider(LocalHazeState provides hazeState) {
         Box(modifier = Modifier.fillMaxSize()) {
 
-            // ---------- Sumber blur: latar aurora + konten tab ----------
+            // ---------- Sumber blur: latar datar + konten tab ----------
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -152,6 +138,7 @@ fun MainScreen(
                             onOpenList = onOpenList,
                             social = socialVm,
                             onOpenChat = onOpenChat,
+                            onOpenPremium = onOpenPremium,
                         )
 
                         MainTab.SCHEDULE -> ScheduleContent(
@@ -175,12 +162,6 @@ fun MainScreen(
                             contentPadding = contentPadding,
                             onOpenAnime = onOpenAnime,
                         )
-
-                        MainTab.TIMELINE -> ProfileScreen(
-                            onBack = { tab = MainTab.HOME },
-                            onOpenAuth = onOpenAuth,
-                            onOpenSettings = onOpenSettings,
-                        )
                     }
                 }
             }
@@ -194,35 +175,11 @@ fun MainScreen(
                     .background(KairoColors.BgTop),
             )
 
-            // ---------- Tombol roda gigi melayang (hanya di Home) ----------
-            if (tab == MainTab.HOME) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = BottomBarHeight + navInset + 16.dp)
-                        .size(58.dp)
-                        .shadow(elevation = 10.dp, shape = CircleShape)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                        .kairoClickable(onClick = onOpenSettings),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = KairoIcons.Settings,
-                        contentDescription = "Pengaturan",
-                        tint = Color(0xFF111214),
-                        modifier = Modifier.size(30.dp),
-                    )
-                }
-            }
-
-            // ---------- Bottom bar kaca ----------
+            // ---------- Bottom bar 4 tab ----------
             GlassBottomBar(
                 selected = tab,
                 onSelect = { tab = it },
                 modifier = Modifier.align(Alignment.BottomCenter),
-                avatarName = if (socialState.loggedIn) socialState.me?.username ?: "?" else null,
-                avatarUrl = socialState.me?.avatarUrl,
             )
         }
     }
