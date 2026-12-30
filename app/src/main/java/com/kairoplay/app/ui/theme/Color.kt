@@ -3,40 +3,39 @@ package com.kairoplay.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Palet Liquid Glass v2 KairoPlay: latar gelap dengan semburat biru (bukan abu netral) + aksen
- * light blue yang konsisten di semua tombol/aktif-state/progress, supaya identitas warna terasa
- * di satu keluarga biru — bukan campuran cyan+indigo+merah seperti versi sebelumnya.
+ * Palet datar gaya Wibuku: latar hampir hitam, kartu abu gelap selapis lebih terang,
+ * teks putih/abu netral, aksen biru untuk badge/tautan, kuning untuk rating bintang,
+ * dan merah untuk progres tonton. Tanpa semburat biru pada latar.
  */
 object KairoColors {
-    // Latar: hitam-kebiruan, bukan abu netral. Cukup halus agar tetap terasa "gelap", bukan biru terang.
-    val BgTop = Color(0xFF171717)
-    val BgBottom = Color(0xFF171717)
+    val BgTop = Color(0xFF0E0F10)
+    val BgBottom = Color(0xFF0E0F10)
 
     /** Permukaan kartu datar dan penanda progres tonton. */
-    val Surface = Color(0xFF262626)
-    val SurfaceHigh = Color(0xFF303030)
-    val Progress = Color(0xFFEF4444)
-    val Blue = Color(0xFF4EA1FF)
+    val Surface = Color(0xFF1B1C1E)
+    val SurfaceHigh = Color(0xFF2A2B2E)
+    val Progress = Color(0xFFFF0000)
+    val Blue = Color(0xFF2196F3)
 
-    // Keluarga light blue tunggal: dipakai untuk SEMUA aksen/aktif-state/glow agar konsisten.
-    val IceCyan = Color(0xFF4FC3FF)
-    val IceCyanSoft = Color(0xFF93DBFF)
-    val IceCyanDeep = Color(0xFF1C8FE0)
-    val OnCyan = Color(0xFF04141F)
+    // Keluarga biru untuk aksen/aktif-state/tautan.
+    val IceCyan = Color(0xFF4EA1FF)
+    val IceCyanSoft = Color(0xFF90CAF9)
+    val IceCyanDeep = Color(0xFF1976D2)
+    val OnCyan = Color(0xFF06121F)
 
-    /** Tint kaca yang dipakai GlassSurface: putih-kebiruan, bukan putih polos, supaya kaca terasa "light blue". */
-    val GlassTint = Color(0xFFDCEEFF)
+    /** Isian permukaan kartu: abu gelap netral, bukan putih kebiruan. */
+    val GlassTint = Color(0xFF2A2B2E)
 
     val Indigo = Color(0xFF6366F1)
     val Teal = Color(0xFF14B8A6)
 
-    val TextPrimary = Color(0xFFF2F6FB)
-    val TextSecondary = Color(0xFFA7B6CC)
-    val TextTertiary = Color(0xFF6E7D94)
+    val TextPrimary = Color(0xFFF5F5F5)
+    val TextSecondary = Color(0xFF9E9E9E)
+    val TextTertiary = Color(0xFF757575)
 
     val Danger = Color(0xFFFB7185)
     val Success = Color(0xFF34D399)
 
-    val PosterPlaceholder = Color(0xFF131826)
-    val Scrim = Color(0xFF040710)
+    val PosterPlaceholder = Color(0xFF16171A)
+    val Scrim = Color(0xFF000000)
 }

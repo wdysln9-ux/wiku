@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 private val KairoDarkColors = darkColorScheme(
     primary = KairoColors.IceCyan,
     onPrimary = KairoColors.OnCyan,
-    primaryContainer = Color(0xFF0B3A52),
+    primaryContainer = Color(0xFF1E3A4F),
     onPrimaryContainer = Color(0xFFBAE6FD),
     secondary = KairoColors.IceCyanSoft,
     onSecondary = KairoColors.OnCyan,
@@ -18,7 +18,7 @@ private val KairoDarkColors = darkColorScheme(
     onBackground = KairoColors.TextPrimary,
     surface = KairoColors.BgBottom,
     onSurface = KairoColors.TextPrimary,
-    surfaceVariant = Color(0xFF161B26),
+    surfaceVariant = Color(0xFF1B1C1E),
     onSurfaceVariant = KairoColors.TextSecondary,
     outline = Color(0x33FFFFFF),
     error = KairoColors.Danger,
