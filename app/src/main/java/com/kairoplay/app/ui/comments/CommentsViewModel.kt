@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Urutan daftar komentar gaya Wibuku: Top Comment (paling banyak balasan) atau Terbaru. */
+enum class CommentSort(val label: String) {
+    TOP("Top Comment"),
+    NEW("Terbaru"),
+}
+
 data class CommentsUiState(
     val configured: Boolean = true,
     val loggedIn: Boolean = false,
@@ -30,6 +36,8 @@ data class CommentsUiState(
     val posting: Boolean = false,
     val notice: String? = null,
     val noticeIsError: Boolean = false,
+    val sort: CommentSort = CommentSort.TOP,
+    val sheetRoot: Long? = null,
 )
 
 /** Komentar untuk satu anime (id dari argumen rute "malId"). */
@@ -84,6 +92,39 @@ class CommentsViewModel(
     }
 
     fun setDraft(value: String) = _state.update { it.copy(draft = value.take(500), notice = null) }
+
+    fun setSort(value: CommentSort) = _state.update { it.copy(sort = value) }
+
+    /** Buka lembar balasan (bottom sheet) untuk satu komentar akar dan muat balasannya. */
+    fun openRepliesSheet(rootId: Long) {
+        val root = _state.value.comments.firstOrNull { it.id == rootId } ?: return
+        _state.update { it.copy(sheetRoot = rootId, replyTarget = root, expanded = it.expanded + rootId) }
+        if (_state.value.replies.containsKey(rootId)) return
+        _state.update { it.copy(loadingReplies = it.loadingReplies + rootId) }
+        viewModelScope.launch {
+            social.replies(rootId).fold(
+                onSuccess = { list ->
+                    _state.update {
+                        it.copy(
+                            replies = it.replies + (rootId to list),
+                            loadingReplies = it.loadingReplies - rootId,
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    _state.update {
+                        it.copy(
+                            loadingReplies = it.loadingReplies - rootId,
+                            notice = e.message,
+                            noticeIsError = true,
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun closeRepliesSheet() = _state.update { it.copy(sheetRoot = null, replyTarget = null) }
 
     fun setEpisode(value: String) = _state.update { it.copy(episodeText = value.filter { c -> c.isDigit() }.take(4)) }
 
