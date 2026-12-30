@@ -61,12 +61,14 @@ import com.kairoplay.app.data.model.Anime
 import com.kairoplay.app.data.model.EpisodeProgress
 import com.kairoplay.app.data.model.HistoryItem
 import com.kairoplay.app.ui.AppViewModelProvider
+import com.kairoplay.app.ui.comments.commentsSection
 import com.kairoplay.app.ui.components.PosterImage
 import com.kairoplay.app.ui.components.ShimmerBox
 import com.kairoplay.app.ui.components.StateMessage
 import com.kairoplay.app.notify.EpisodeCheckScheduler
 import com.kairoplay.app.notify.EpisodeNotifier
 import com.kairoplay.app.ui.theme.KairoColors
+import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.ui.theme.kairoClickable
 import java.time.Instant
 import java.time.ZoneId
@@ -307,7 +309,7 @@ private fun DetailBody(
             }
         }
 
-        com.kairoplay.app.ui.comments.commentsSection(
+        commentsSection(
             state = commentsState,
             viewModel = commentsVm,
             onLogin = onOpenAuth,
@@ -482,7 +484,7 @@ private fun EpisodeRowCard(number: Int, progress: EpisodeProgress?, current: Boo
                     )
                 } else if (!opened) {
                     Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Default.Lock,
+                        imageVector = KairoIcons.Lock,
                         contentDescription = "Belum pernah dibuka",
                         tint = Color(0xFF9DA2A8),
                         modifier = Modifier.size(16.dp),
@@ -512,7 +514,7 @@ private fun EpisodeRowCard(number: Int, progress: EpisodeProgress?, current: Boo
             ) {
                 Text("Buka", color = Color(0xFFE0E1E4), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.Key,
+                    imageVector = KairoIcons.Key,
                     contentDescription = null,
                     tint = AccentGold,
                     modifier = Modifier.size(14.dp),
