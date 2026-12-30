@@ -156,12 +156,6 @@ fun FlatButton(
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .kairoGlow(
-                color = if (danger) KairoColors.Danger else if (primary) KairoColors.IceCyan else Color.White,
-                shape = CircleShape,
-                alpha = if (primary && !danger) 0.32f else 0.14f,
-                spread = if (primary && !danger) 9.dp else 5.dp,
-            )
             .clip(CircleShape)
             .background(if (enabled) bg else bg.copy(alpha = 0.4f))
             .then(if (enabled) Modifier.kairoClickable(onClick = onClick) else Modifier)
@@ -240,14 +234,14 @@ fun ProfileBadges(profile: Profile?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Nama pengguna + nomor akun kecil di sebelahnya (mis. "Budi #1000123"). */
+/** Nama pengguna biru + nomor akun kecil di sebelahnya (mis. "Budi #1000123"), gaya Wibuku. */
 @Composable
 fun UserNameLine(profile: Profile?, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = profile?.username?.ifBlank { "Pengguna" } ?: "Pengguna",
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = if (profile?.premiumActive == true) Color(0xFFFFC857) else KairoColors.TextPrimary,
+            color = if (profile?.premiumActive == true) Color(0xFFFFC857) else KairoColors.IceCyan,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),

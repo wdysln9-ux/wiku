@@ -51,7 +51,7 @@ import com.kairoplay.app.ui.theme.KairoColors
 import com.kairoplay.app.ui.theme.KairoIcons
 import com.kairoplay.app.ui.theme.kairoGlow
 
-/** Tombol ikon bulat bergaya kaca. [active] = menyala dengan aksen ice cyan + glow tipis. */
+/** Tombol ikon bulat datar. [active] = aksen biru. */
 @Composable
 fun GlassIconButton(
     icon: ImageVector,
@@ -65,19 +65,9 @@ fun GlassIconButton(
 ) {
     GlassSurface(
         modifier = modifier
-            .size(size)
-            .kairoGlow(
-                color = KairoColors.IceCyan,
-                shape = CircleShape,
-                alpha = if (active) 0.4f else 0.16f,
-                spread = if (active) 9.dp else 5.dp,
-            ),
+            .size(size),
         shape = CircleShape,
         blur = blur,
-        tint = if (active) KairoColors.IceCyan else Color.White,
-        tintAlpha = if (active) 0.26f else 0.09f,
-        borderAlpha = if (active) 0.7f else 0.5f,
-        shadowElevation = 6.dp,
         onClick = onClick,
         contentAlignment = Alignment.Center,
     ) {
@@ -90,7 +80,7 @@ fun GlassIconButton(
     }
 }
 
-/** Tombol utama (ice cyan) atau sekunder (kaca bening). */
+/** Tombol utama (putih) atau sekunder (abu gelap) gaya Wibuku. */
 @Composable
 fun GlassButton(
     text: String,
@@ -101,32 +91,20 @@ fun GlassButton(
     enabled: Boolean = true,
     height: Dp = 52.dp,
 ) {
-    val contentColor = if (primary) KairoColors.OnCyan else KairoColors.TextPrimary
+    val contentColor = if (primary) Color(0xFF111214) else KairoColors.TextPrimary
     GlassSurface(
         modifier = modifier
             .height(height)
-            .alpha(if (enabled) 1f else 0.45f)
-            .kairoGlow(
-                color = KairoColors.IceCyan,
-                shape = CircleShape,
-                alpha = if (primary) 0.4f else 0.14f,
-                spread = if (primary) 10.dp else 6.dp,
-            ),
+            .alpha(if (enabled) 1f else 0.45f),
         shape = CircleShape,
         tint = Color.White,
         tintAlpha = 0.09f,
         fillBrush = if (primary) {
-            Brush.linearGradient(
-                listOf(
-                    KairoColors.IceCyanSoft.copy(alpha = 0.96f),
-                    KairoColors.IceCyanDeep.copy(alpha = 0.82f),
-                ),
-            )
+            SolidColor(Color.White)
         } else {
             null
         },
-        borderAlpha = if (primary) 0.85f else 0.4f,
-        shadowElevation = if (primary) 14.dp else 0.dp,
+        borderAlpha = if (primary) 0f else 0.10f,
         onClick = if (enabled) onClick else null,
         contentAlignment = Alignment.Center,
     ) {
@@ -150,7 +128,7 @@ fun GlassButton(
     }
 }
 
-/** Chip filter cepat (Semua / TV / Movie ...). */
+/** Chip filter cepat: aktif = putih dengan teks gelap, nonaktif = abu gelap. */
 @Composable
 fun GlassChip(
     label: String,
@@ -159,23 +137,16 @@ fun GlassChip(
     modifier: Modifier = Modifier,
 ) {
     val textColor by animateColorAsState(
-        targetValue = if (selected) KairoColors.IceCyanSoft else KairoColors.TextSecondary,
+        targetValue = if (selected) Color(0xFF111214) else KairoColors.TextPrimary,
         animationSpec = tween(250),
         label = "chipText",
     )
     GlassSurface(
         modifier = modifier
-            .height(36.dp)
-            .kairoGlow(
-                color = KairoColors.IceCyan,
-                shape = CircleShape,
-                alpha = if (selected) 0.35f else 0.1f,
-                spread = if (selected) 7.dp else 4.dp,
-            ),
+            .height(36.dp),
         shape = CircleShape,
-        tint = if (selected) KairoColors.IceCyan else Color.White,
-        tintAlpha = if (selected) 0.28f else 0.07f,
-        borderAlpha = if (selected) 0.7f else 0.3f,
+        fillBrush = if (selected) SolidColor(Color.White) else null,
+        borderAlpha = if (selected) 0f else 0.10f,
         onClick = onClick,
         contentAlignment = Alignment.Center,
     ) {
@@ -189,34 +160,32 @@ fun GlassChip(
     }
 }
 
-/** Lencana skor ice cyan dengan ikon bintang. */
+/** Lencana skor gelap dengan ikon bintang kuning, gaya Wibuku. */
 @Composable
 fun ScoreBadge(score: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(
-                Brush.horizontalGradient(listOf(KairoColors.IceCyanSoft, KairoColors.IceCyan)),
-            )
+            .background(Color(0xB8000000))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = KairoIcons.Star,
             contentDescription = null,
-            tint = KairoColors.OnCyan,
+            tint = Color(0xFFFFC107),
             modifier = Modifier.size(12.dp),
         )
         Spacer(Modifier.width(3.dp))
         Text(
             text = score,
             style = MaterialTheme.typography.labelMedium,
-            color = KairoColors.OnCyan,
+            color = Color.White,
         )
     }
 }
 
-/** Pil informasi kecil bergaya kaca (tipe, jumlah episode, status). */
+/** Pil informasi kecil (tipe, jumlah episode, status). */
 @Composable
 fun InfoPill(text: String, modifier: Modifier = Modifier) {
     GlassSurface(
@@ -236,7 +205,7 @@ fun InfoPill(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Kolom input bergaya kaca: dipakai untuk pencarian, URL stream manual, dan template sumber. */
+/** Kolom input: dipakai untuk pencarian, URL stream manual, dan template sumber. */
 @Composable
 fun GlassTextField(
     value: String,
@@ -333,8 +302,8 @@ fun GlassTextField(
 }
 
 /**
- * Slider kaca kustom (0f..1f) untuk seek bar dan volume. Mendukung ketuk & seret.
- * [secondaryValue] menampilkan area ter-buffer di belakang progres.
+ * Slider kustom (0f..1f) untuk seek bar dan volume. Mendukung ketuk & seret.
+ * [secondaryValue] menampilkan area ter-buffer di belakang progres. Progres merah gaya Wibuku.
  */
 @Composable
 fun GlassSlider(
@@ -393,23 +362,19 @@ fun GlassSlider(
                 cornerRadius = radius,
             )
         }
-        // Progres
+        // Progres merah gaya Wibuku
         if (progressX > 0f) {
             drawRoundRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(KairoColors.IceCyanSoft, KairoColors.IceCyan),
-                    startX = 0f,
-                    endX = progressX.coerceAtLeast(1f),
-                ),
+                color = KairoColors.Progress,
                 topLeft = Offset(0f, top),
                 size = Size(progressX, trackHeight),
                 cornerRadius = radius,
             )
         }
-        // Thumb: halo + cincin putih + inti cyan
+        // Thumb: halo + cincin putih + inti merah
         val center = Offset(progressX, centerY)
-        drawCircle(color = KairoColors.IceCyan.copy(alpha = 0.25f), radius = 12.dp.toPx(), center = center)
+        drawCircle(color = KairoColors.Progress.copy(alpha = 0.25f), radius = 12.dp.toPx(), center = center)
         drawCircle(color = Color.White, radius = 6.dp.toPx(), center = center)
-        drawCircle(color = KairoColors.IceCyan, radius = 3.5.dp.toPx(), center = center)
+        drawCircle(color = KairoColors.Progress, radius = 3.5.dp.toPx(), center = center)
     }
 }
