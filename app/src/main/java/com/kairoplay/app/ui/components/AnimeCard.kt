@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,6 +50,8 @@ fun AnimeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     gradientStart: Float = 0.80f,
+    locked: Boolean = false,
+    progress: Float? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -90,6 +93,39 @@ fun AnimeCard(
                     maxLines = 1,
                     modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 5.dp),
                 )
+            }
+            if (locked) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 5.dp, bottom = 5.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0x99000000))
+                        .padding(4.dp),
+                ) {
+                    Icon(
+                        imageVector = KairoIcons.Lock,
+                        contentDescription = "Episode terkunci",
+                        tint = Color.White,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+            if (progress != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .background(Color.White.copy(alpha = 0.25f)),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(progress.coerceIn(0.02f, 1f))
+                            .background(KairoColors.Progress),
+                    )
+                }
             }
         }
 

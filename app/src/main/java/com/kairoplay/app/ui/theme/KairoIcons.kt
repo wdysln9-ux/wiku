@@ -87,6 +87,10 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -194,6 +198,10 @@ object KairoIcons {
     val ChessBoard: ImageVector = Icons.Rounded.GridView
     val Cards: ImageVector = Icons.Rounded.Style
     val Verified: ImageVector = Icons.Rounded.Verified
+    val ThumbUp: ImageVector = Icons.Rounded.ThumbUp
+    val ThumbDown: ImageVector = Icons.Rounded.ThumbDown
+    val Download: ImageVector = Icons.Rounded.Download
+    val Share: ImageVector = Icons.Rounded.Share
 
     /** Permata (diamond) digambar sendiri agar tidak bergantung pada ketersediaan ikon di pustaka. */
     val Diamond: ImageVector = ImageVector.Builder(
