@@ -39,6 +39,7 @@ data class SubscribedState(
     val sort: SubscribedSort = SubscribedSort.NEW_UPDATE,
     val ongoing: List<Anime> = emptyList(),
     val completed: List<Anime> = emptyList(),
+    val progressByAnime: Map<Int, Float> = emptyMap(),
 )
 
 /**
@@ -47,7 +48,7 @@ data class SubscribedState(
  */
 class SubscribedViewModel(
     private val animeRepository: AnimeRepository,
-    library: LibraryRepository,
+    private val library: LibraryRepository,
     subscriptions: SubscriptionRepository,
 ) : ViewModel() {
 
@@ -62,7 +63,7 @@ class SubscribedViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val state: StateFlow<SubscribedState> = combine(local, fresh, filter, sort) { saved, updated, f, s ->
+    val state: StateFlow<SubscribedState> = combine(local, fresh, filter, sort, library.history) { saved, updated, f, s, hist ->
         if (saved == null) return@combine SubscribedState()
         val merged = saved.map { updated[it.malId] ?: it }
         val ongoingAll = merged.filter { it.isOngoingLike() }
@@ -77,6 +78,7 @@ class SubscribedViewModel(
             sort = s,
             ongoing = if (f == SubscribedFilter.COMPLETED) emptyList() else ongoingAll.sortedWith(comparator(s)),
             completed = if (f == SubscribedFilter.ONGOING) emptyList() else completedAll.sortedWith(comparator(s)),
+            progressByAnime = hist.associate { it.anime.malId to it.progress },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SubscribedState())
 
