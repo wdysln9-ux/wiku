@@ -38,11 +38,16 @@ class PlayerViewModel(
     private val streamProvider: StreamProvider,
     private val library: LibraryRepository,
     private val settings: SettingsStore,
+    animeRepository: com.kairoplay.app.data.repository.AnimeRepository,
 ) : ViewModel() {
 
     val malId: Int = handle.get<Int>("malId") ?: 0
     val title: String = handle.get<String>("title").orEmpty()
     val totalEpisodes: Int = handle.get<Int>("total") ?: 0
+
+    /** Data katalog anime (poster, sinopsis, views) untuk panel info gaya Wibuku. */
+    private val _anime = MutableStateFlow<com.kairoplay.app.data.model.Anime?>(null)
+    val anime: StateFlow<com.kairoplay.app.data.model.Anime?> = _anime.asStateFlow()
 
     /** URL manual dari halaman detail; null = pakai StreamProvider. */
     private var manualUrl: String? = handle.get<String>("url")?.takeIf { it.isNotBlank() }
@@ -69,6 +74,13 @@ class PlayerViewModel(
 
     init {
         load()
+        if (malId > 0) {
+            viewModelScope.launch {
+                animeRepository.byIds(listOf(malId)).onSuccess { list ->
+                    _anime.value = list.firstOrNull()
+                }
+            }
+        }
     }
 
     /** Menyelesaikan stream (manual atau lewat StreamProvider) lalu mengumumkannya ke pemutar. */

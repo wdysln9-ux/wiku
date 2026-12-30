@@ -213,6 +213,7 @@ object AppViewModelProvider {
                 streamProvider = container.streamProvider,
                 library = container.libraryRepository,
                 settings = container.settings,
+                animeRepository = container.animeRepository,
             )
         }
     }
