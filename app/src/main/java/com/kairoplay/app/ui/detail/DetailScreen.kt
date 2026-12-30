@@ -84,6 +84,8 @@ fun DetailScreen(
     onBack: () -> Unit,
     onPlay: (malId: Int, title: String, episode: Int, total: Int, manualUrl: String) -> Unit,
     onOpenAnime: (Int) -> Unit,
+    onOpenAuth: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     viewModel: DetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
@@ -135,6 +137,8 @@ fun DetailScreen(
                     onPlay(anime.malId, anime.title, episode, ui.episodeCount.takeIf { it > 0 } ?: (anime.episodes ?: 0), "")
                 },
                 onOpenAnime = onOpenAnime,
+                onOpenAuth = onOpenAuth,
+                onOpenSettings = onOpenSettings,
             )
         }
 
@@ -166,6 +170,8 @@ private fun DetailBody(
     progress: Map<Int, EpisodeProgress>,
     onPlayEpisode: (Int) -> Unit,
     onOpenAnime: (Int) -> Unit,
+    onOpenAuth: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val continueEpisode = resolveContinueEpisode(history, progress, episodeCount)
     val count = episodeCount.takeIf { it > 0 } ?: (anime.episodes ?: 0)
@@ -173,6 +179,9 @@ private fun DetailBody(
     var descending by rememberSaveable { mutableStateOf(false) }
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val numbers = if (count > 0) (1..count).toList().let { if (descending) it.reversed() else it } else emptyList()
+    val commentsVm: com.kairoplay.app.ui.comments.CommentsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    val commentsState by commentsVm.state.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(anime.malId) { commentsVm.bind(anime.title, anime.imageUrl) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -297,6 +306,13 @@ private fun DetailBody(
                 EpisodeRowCard(number, progress[number], number == continueEpisode) { onPlayEpisode(number) }
             }
         }
+
+        com.kairoplay.app.ui.comments.commentsSection(
+            state = commentsState,
+            viewModel = commentsVm,
+            onLogin = onOpenAuth,
+            onOpenSettings = onOpenSettings,
+        )
     }
 }
 
